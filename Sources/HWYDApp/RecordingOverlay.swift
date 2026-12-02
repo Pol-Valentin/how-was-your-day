@@ -22,7 +22,7 @@ struct RecordingOverlayView: View {
                 }.contentShape(Rectangle())
             }.buttonStyle(.plain).help("Ouvrir les notes")
             iconButton(paused ? "play.fill" : "pause.fill", help: paused ? "Reprendre" : "Pause") { model.toggleCapturePause() }
-            iconButton("stop.fill", color: Studio.copper, help: "Terminer la session") { model.stopCapture() }
+            iconButton("stop.fill", color: Studio.copper, help: "Terminer la session") { model.stopCapture(reveal: false) }
         }
         .font(.system(size: Studio.Size.body))
         .padding(.horizontal, vertical ? 5 : 8).padding(.vertical, vertical ? 8 : 3)
@@ -39,10 +39,8 @@ struct RecordingOverlayView: View {
             Image(systemName: symbol).font(.system(size: Studio.Size.caption)).foregroundStyle(color).frame(width: 22, height: 22).contentShape(Rectangle())
         }.buttonStyle(.plain).help(help)
     }
-    private func openNotes() {
-        guard let active = model.activeCapture else { return }
-        model.select(active); model.showWindow?()
-    }
+    // The detached notepad keeps the call in front, unlike the main window.
+    private func openNotes() { model.openNotepad?() }
 }
 
 extension RecordingOverlayLayout {
@@ -61,7 +59,8 @@ extension RecordingOverlayLayout {
     private var changes: Set<AnyCancellable> = []
     init(model: AppModel) {
         self.model = model
-        model.showsRecordingOverlay.sink { [weak self] visible in
+        // `@Published` emits before the value changes: wait for it so the pill is sized for the new layout.
+        model.showsRecordingOverlay.receive(on: DispatchQueue.main).sink { [weak self] visible in
             MainActor.assumeIsolated { if visible { self?.show() } else { self?.panel?.orderOut(nil) } }
         }.store(in: &changes)
     }
@@ -84,11 +83,14 @@ extension RecordingOverlayLayout {
             panel.setFrameAutosaveName("HWYDRecordingOverlay")
             self.panel = panel
         }
+        // The restored frame may carry the size of the other layout: keep its position, recompute its size.
+        fitContent()
         panel?.orderFrontRegardless()
     }
     private func fitContent() {
         guard let panel, let size = panel.contentView?.fittingSize, size != panel.frame.size else { return }
         panel.setFrame(panel.onScreen(NSRect(x: panel.frame.minX, y: panel.frame.maxY - size.height, width: size.width, height: size.height)), display: true)
+        panel.invalidateShadow()
     }
 }
 
