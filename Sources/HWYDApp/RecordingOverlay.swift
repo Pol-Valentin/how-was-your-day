@@ -3,44 +3,176 @@ import Combine
 import SwiftUI
 import HWYDCore
 
+/// The floating recording pill: the recording state and its levels on one band, then Pause, Notes and End.
 struct RecordingOverlayView: View {
+    /// Room left around the pill for its shadow. The pill is kept on screen, not this margin.
+    static let margin = EdgeInsets(top: 12, leading: 16, bottom: 22, trailing: 16)
     @EnvironmentObject var model: AppModel
+    @StateObject private var end: EndConfirmation
+    @State private var hovering = false
+    @Environment(\.colorScheme) private var colorScheme
+    init(end: EndConfirmation = EndConfirmation()) { _end = StateObject(wrappedValue: end) }
+
     var body: some View {
         let paused = model.isCapturePaused, vertical = model.recordingOverlay == .vertical
-        let stack = vertical ? AnyLayout(VStackLayout(spacing: 6)) : AnyLayout(HStackLayout(spacing: 6))
+        let stack = vertical ? AnyLayout(VStackLayout(spacing: 9)) : AnyLayout(HStackLayout(spacing: 8))
+        // The continuous capsule leaves stray segments at its ends when drawn by AppKit.
+        let shape = Capsule(style: .circular)
         stack {
-            Image(systemName: "line.3.horizontal").rotationEffect(.degrees(vertical ? 0 : 90))
-                .font(.system(size: Studio.Size.caption)).foregroundStyle(Studio.muted).frame(width: 12, height: 18).overlay(WindowDragArea(help: String(localized: "Déplacer")))
-            Button(action: openNotes) {
-                stack {
-                    Circle().fill(paused ? Studio.muted : Studio.copper).frame(width: 7, height: 7)
-                    Text(timeLabel(model.elapsed)).monospacedDigit().font(.system(size: Studio.Size.body, weight: .medium))
-                    VStack(spacing: 1) {
-                        WaveformView(level: paused ? 0 : model.micLevel, color: Studio.copper).frame(width: 30, height: 9)
-                        WaveformView(level: paused ? 0 : model.systemLevel).frame(width: 30, height: 9)
-                    }
-                }.contentShape(Rectangle())
-            }.buttonStyle(.plain).help("Ouvrir les notes")
-            iconButton(paused ? "play.fill" : "pause.fill", help: paused ? "Reprendre" : "Pause") { model.toggleCapturePause() }
-            iconButton("stop.fill", color: Studio.copper, help: "Terminer la session") { model.stopCapture(reveal: false) }
+            stack {
+                if paused {
+                    HStack(spacing: 2) { ForEach(0..<2, id: \.self) { _ in RoundedRectangle(cornerRadius: 0.5).fill(Studio.muted).frame(width: 2.5, height: 9) } }.frame(width: 7)
+                } else {
+                    Circle().fill(Studio.copper).frame(width: 7, height: 7)
+                }
+                Text(Self.clock(model.elapsed)).font(.system(size: vertical ? Studio.Size.caption : Studio.Size.body, weight: .medium, design: .monospaced))
+                    .monospacedDigit().tracking(-0.3).opacity(paused ? 0.45 : 1)
+            }.allowsHitTesting(false)
+                .accessibilityElement(children: .ignore).accessibilityLabel(statusLabel(paused: paused))
+            separator(vertical)
+            HStack(spacing: vertical ? 6 : 8) {
+                meter("mic", level: model.micLevel, paused: paused, vertical: vertical, help: String(localized: "Votre micro"),
+                      label: model.micLevel > Self.audible ? String(localized: "Votre micro capte du son") : String(localized: "Votre micro est silencieux"))
+                meter("speaker.wave.2", level: model.systemLevel, paused: paused, vertical: vertical, help: String(localized: "Les autres participants"),
+                      label: model.systemLevel > Self.audible ? String(localized: "Le son de l’appel arrive") : String(localized: "Aucun son de l’appel"))
+            }
+            separator(vertical)
+            let controls = vertical ? AnyLayout(VStackLayout(spacing: 2)) : AnyLayout(HStackLayout(spacing: 2))
+            controls {
+                if paused {
+                    PillButton(symbol: "record.circle", tint: Studio.onAccent, fill: Studio.mint, help: String(localized: "Reprendre"), label: String(localized: "Reprendre l’enregistrement")) { end.disarm(); model.toggleCapturePause() }
+                } else {
+                    PillButton(symbol: "pause.fill", help: String(localized: "Pause"), label: String(localized: "Mettre en pause")) { end.disarm(); model.toggleCapturePause() }
+                }
+                // The detached notepad keeps the call in front, unlike the main window.
+                PillButton(symbol: "note.text", help: String(localized: "Ouvrir les notes"), label: String(localized: "Ouvrir les notes")) { end.disarm(); model.openNotepad?() }
+                endButton(vertical).padding(vertical ? .top : .leading, 6)
+            }
         }
-        .font(.system(size: Studio.Size.body))
-        .padding(.horizontal, vertical ? 5 : 8).padding(.vertical, vertical ? 8 : 3)
         .foregroundStyle(Studio.text)
+        .padding(vertical ? EdgeInsets(top: 14, leading: 0, bottom: 6, trailing: 0) : EdgeInsets(top: 0, leading: 12, bottom: 0, trailing: 4))
+        .frame(width: vertical ? 52 : nil, height: vertical ? nil : 32)
         .background(WindowDragArea(help: nil))
-        .background(RoundedRectangle(cornerRadius: 16).fill(Studio.surface).strokeBorder(Studio.line))
+        .background(shape.fill(Studio.surface).shadow(color: shadow, radius: 9, y: 6))
+        .overlay(shape.strokeBorder(Studio.line).allowsHitTesting(false))
+        .overlay(shape.stroke(hairline, lineWidth: 0.5).padding(-0.25).allowsHitTesting(false))
+        .opacity(hovering ? 1 : 0.82)
+        .onHover { hovering = $0 }
+        .padding(Self.margin)
         .fixedSize()
         .preferredColorScheme(model.appearancePreference.colorScheme)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(paused ? "En pause" : "Enregistrement")
     }
-    private func iconButton(_ symbol: String, color: Color = Studio.text, help: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+
+    private static let audible: Float = 0.05
+    private var shadow: Color { colorScheme == .dark ? .black.opacity(0.45) : Color(hex: 0x141e1c).opacity(0.18) }
+    private var hairline: Color { colorScheme == .dark ? .black.opacity(0.6) : Color(hex: 0x141e1c).opacity(0.12) }
+
+    /// m:ss under an hour, h:mm:ss beyond.
+    static func clock(_ seconds: Double) -> String {
+        let value = max(0, Int(seconds.isFinite ? seconds : 0))
+        return value >= 3600 ? String(format: "%d:%02d:%02d", value / 3600, value / 60 % 60, value % 60) : String(format: "%02d:%02d", value / 60, value % 60)
+    }
+    private func statusLabel(paused: Bool) -> String {
+        let spoken = Duration.seconds(max(0, Int(model.elapsed))).formatted(.units(allowed: [.hours, .minutes, .seconds], width: .wide))
+        return paused ? String(localized: "En pause, \(spoken)") : String(localized: "Enregistrement en cours, \(spoken)")
+    }
+    private func separator(_ vertical: Bool) -> some View {
+        Rectangle().fill(Studio.line).frame(width: vertical ? 22 : 1, height: vertical ? 1 : 16).padding(vertical ? .vertical : .horizontal, vertical ? 0 : 2).allowsHitTesting(false)
+    }
+    private func meter(_ symbol: String, level: Float, paused: Bool, vertical: Bool, help: String, label: String) -> some View {
+        let layout = vertical ? AnyLayout(VStackLayout(spacing: 3)) : AnyLayout(HStackLayout(spacing: 4))
+        return layout {
+            Image(systemName: symbol).font(.system(size: Studio.Size.caption)).imageScale(.small).foregroundStyle(Studio.muted)
+            LevelBars(level: paused ? 0 : level, paused: paused)
+        }
+        .overlay(WindowDragArea(help: help))
+        .accessibilityElement(children: .ignore).accessibilityLabel(label)
+    }
+    @ViewBuilder private func endButton(_ vertical: Bool) -> some View {
+        if end.armed {
+            Button(action: confirmEnd) {
+                HStack(spacing: 5) {
+                    Image(systemName: "stop.fill").font(.system(size: Studio.Size.caption)).imageScale(.small)
+                    // The vertical pill is too narrow for the word: the filled copper carries the state, the tooltip the instruction.
+                    if !vertical { Text(String(localized: "overlay.end.armed", defaultValue: "Terminer", comment: "Armed End button of the recording pill: a second click ends the session")).font(.system(size: Studio.Size.caption, weight: .semibold)) }
+                }
+                .foregroundStyle(Studio.onAccent).padding(.horizontal, vertical ? 0 : 9).frame(minWidth: 24, minHeight: 24)
+                .background(Studio.copper, in: RoundedRectangle(cornerRadius: 7)).contentShape(RoundedRectangle(cornerRadius: 7))
+            }.buttonStyle(PillPressStyle()).help(String(localized: "Cliquer encore pour terminer")).accessibilityLabel(String(localized: "Confirmer la fin de la session"))
+        } else {
+            PillButton(symbol: "stop.fill", tint: Studio.copper, hoverFill: Studio.copper.opacity(0.14), help: String(localized: "Terminer la session"), label: String(localized: "Terminer la session"), action: confirmEnd)
+        }
+    }
+    private func confirmEnd() {
+        if end.press() { model.stopCapture(reveal: false) } else { AccessibilityNotification.Announcement(String(localized: "Terminer ?")).post() }
+    }
+}
+
+/// The end of a session in two steps: a first press arms it for a few seconds, a second press within that window confirms.
+@MainActor final class EndConfirmation: ObservableObject {
+    static let window: Duration = .seconds(4)
+    @Published private(set) var armed = false
+    private let wait: (Duration) -> @Sendable () async throws -> Void
+    private var timeout: Task<Void, Never>?
+
+    convenience init() { self.init(clock: ContinuousClock()) }
+    /// Times the window on `clock`; a check passes a clock it advances itself.
+    init<C: Clock<Duration>>(clock: C) {
+        wait = { delay in
+            let deadline = clock.now.advanced(by: delay)
+            return { try await clock.sleep(until: deadline, tolerance: nil) }
+        }
+    }
+    /// Returns true when this press confirms the end, false when it only arms it.
+    func press() -> Bool {
+        if armed { disarm(); return true }
+        armed = true
+        let sleep = wait(Self.window)
+        timeout = Task { [weak self] in
+            do { try await sleep() } catch { return }
+            self?.disarm()
+        }
+        return false
+    }
+    func disarm() { timeout?.cancel(); timeout = nil; armed = false }
+}
+
+/// Four level bars: they say that sound arrives, not how loud it is.
+private struct LevelBars: View {
+    let level: Float
+    let paused: Bool
+    private static let pattern: [Double] = [0.5, 0.9, 0.6, 0.8]
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(Self.pattern.indices, id: \.self) { i in
+                RoundedRectangle(cornerRadius: 1).fill(paused ? Studio.muted.opacity(0.45) : Studio.mint)
+                    .frame(width: 2, height: paused ? 2 : max(2, 14 * Self.pattern[i] * min(1, Double(level) * 1.4)))
+            }
+        }.frame(height: 14).animation(.easeOut(duration: 0.12), value: level).accessibilityHidden(true)
+    }
+}
+
+private struct PillButton: View {
+    let symbol: String
+    var tint: Color = Studio.text
+    var fill: Color?
+    var hoverFill: Color = Studio.inset
+    let help: String
+    let label: String
+    let action: () -> Void
+    @State private var hovering = false
+    var body: some View {
         Button(action: action) {
-            Image(systemName: symbol).font(.system(size: Studio.Size.caption)).foregroundStyle(color).frame(width: 22, height: 22).contentShape(Rectangle())
-        }.buttonStyle(.plain).help(help)
+            Image(systemName: symbol).font(.system(size: Studio.Size.body)).foregroundStyle(tint).frame(width: 24, height: 24)
+                .background(fill ?? (hovering ? hoverFill : .clear), in: RoundedRectangle(cornerRadius: 7))
+                .contentShape(RoundedRectangle(cornerRadius: 7))
+        }.buttonStyle(PillPressStyle()).onHover { hovering = $0 }.help(help).accessibilityLabel(label)
     }
-    // The detached notepad keeps the call in front, unlike the main window.
-    private func openNotes() { model.openNotepad?() }
+}
+
+private struct PillPressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View { configuration.label.opacity(configuration.isPressed ? 0.7 : 1) }
 }
 
 extension RecordingOverlayLayout {
@@ -55,18 +187,20 @@ extension RecordingOverlayLayout {
 
 @MainActor final class RecordingOverlayPanel {
     private let model: AppModel
+    private let end = EndConfirmation()
     private var panel: NSPanel?
     private var changes: Set<AnyCancellable> = []
     init(model: AppModel) {
         self.model = model
         // `@Published` emits before the value changes: wait for it so the pill is sized for the new layout.
         model.showsRecordingOverlay.receive(on: DispatchQueue.main).sink { [weak self] visible in
-            MainActor.assumeIsolated { if visible { self?.show() } else { self?.panel?.orderOut(nil) } }
+            MainActor.assumeIsolated { if visible { self?.show() } else { self?.end.disarm(); self?.panel?.orderOut(nil) } }
         }.store(in: &changes)
     }
     private func show() {
+        end.disarm()
         if panel == nil {
-            let host = FirstClickHostingView(rootView: RecordingOverlayView().environmentObject(model))
+            let host = FirstClickHostingView(rootView: RecordingOverlayView(end: end).environmentObject(model))
             host.sizingOptions = []
             host.onResize = { [weak self] in self?.fitContent() }
             let size = host.fittingSize
@@ -74,11 +208,13 @@ extension RecordingOverlayLayout {
             panel.isFloatingPanel = true; panel.level = .floating; panel.hidesOnDeactivate = false
             panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
             panel.isReleasedWhenClosed = false; panel.isMovable = false
-            panel.backgroundColor = .clear; panel.isOpaque = false; panel.hasShadow = true
+            // The pill draws its own shadow inside the panel's margin.
+            panel.backgroundColor = .clear; panel.isOpaque = false; panel.hasShadow = false
             panel.contentView = host
             let restored = panel.setFrameUsingName("HWYDRecordingOverlay") && NSScreen.screens.contains { $0.visibleFrame.intersects(panel.frame) }
             if !restored, let screen = NSScreen.main?.visibleFrame {
-                panel.setFrameOrigin(NSPoint(x: screen.maxX - size.width - 16, y: screen.maxY - size.height - 12))
+                let margin = RecordingOverlayView.margin
+                panel.setFrameOrigin(NSPoint(x: screen.maxX - size.width + margin.trailing - 16, y: screen.maxY - size.height + margin.top - 12))
             }
             panel.setFrameAutosaveName("HWYDRecordingOverlay")
             self.panel = panel
@@ -92,17 +228,17 @@ extension RecordingOverlayLayout {
         let frame = panel.onScreen(NSRect(x: panel.frame.minX, y: panel.frame.maxY - size.height, width: size.width, height: size.height))
         guard frame != panel.frame else { return }
         panel.setFrame(frame, display: true)
-        panel.invalidateShadow()
     }
 }
 
 private extension NSWindow {
-    /// Moves `frame` fully within the visible frame of `target`, else of the screen the window is on, else of the main screen.
+    /// Moves `frame` so the pill it holds lies fully within the visible frame of `target`, else of the screen the window is on, else of the main screen.
     func onScreen(_ frame: NSRect, _ target: NSScreen? = nil) -> NSRect {
         guard let screen = (target ?? self.screen ?? NSScreen.main)?.visibleFrame else { return frame }
+        let margin = RecordingOverlayView.margin
         var frame = frame
-        frame.origin.x = min(max(frame.minX, screen.minX), screen.maxX - frame.width)
-        frame.origin.y = min(max(frame.minY, screen.minY), screen.maxY - frame.height)
+        frame.origin.x = min(max(frame.minX, screen.minX - margin.leading), screen.maxX - frame.width + margin.trailing)
+        frame.origin.y = min(max(frame.minY, screen.minY - margin.bottom), screen.maxY - frame.height + margin.top)
         return frame
     }
 }
@@ -110,7 +246,7 @@ private extension NSWindow {
 private struct WindowDragArea: NSViewRepresentable {
     let help: String?
     func makeNSView(context: Context) -> NSView { let view = DragView(); view.toolTip = help; return view }
-    func updateNSView(_ view: NSView, context: Context) {}
+    func updateNSView(_ view: NSView, context: Context) { view.toolTip = help }
     private final class DragView: NSView {
         override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
         private var grab: NSPoint?

@@ -46,6 +46,18 @@ import HWYDCore
         try await waitUntil("Overlay check: capture did not stop") { model.activeCaptureID == nil }
         guard shown == [false, true, false] else { throw CaptureFailure(message: "The overlay did not hide after the capture: \(shown)") }
         print("Recording overlay: hidden by default, shown only during a capture once a layout is picked, kept across launches: PASS")
+        // Ending from the pill takes two presses within the window; the check moves the clock itself.
+        let clock = ManualClock(), end = EndConfirmation(clock: clock)
+        guard !end.press(), end.armed else { throw CaptureFailure(message: "A first press on End must only arm it") }
+        guard end.press(), !end.armed else { throw CaptureFailure(message: "A second press within the window must end the session") }
+        guard !end.press() else { throw CaptureFailure(message: "End must arm again after a confirmation") }
+        clock.advance(by: EndConfirmation.window - .milliseconds(1))
+        guard end.armed else { throw CaptureFailure(message: "End disarmed before its window") }
+        clock.advance(by: .milliseconds(1))
+        try await waitUntil("End must disarm once its window passes") { !end.armed }
+        guard !end.press(), end.armed else { throw CaptureFailure(message: "A press after the window must arm End again, not end the session") }
+        end.disarm()
+        print("Recording pill: End arms on a first press, ends on a second within 4 s, disarms after: PASS")
     }
     /// The root gives every synthetic mode in-memory preferences, no store of the user, no
     /// keychain, and a capture that never opens the microphone.

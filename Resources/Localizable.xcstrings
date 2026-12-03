@@ -1861,6 +1861,22 @@
         }
       }
     },
+    "Aucun son de l’appel": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No call audio"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun son de l’appel"
+          }
+        }
+      }
+    },
     "Aucune capture en cours.": {
       "localizations": {
         "en": {
@@ -2917,6 +2933,22 @@
         }
       }
     },
+    "Cliquer encore pour terminer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Click again to end"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cliquer encore pour terminer"
+          }
+        }
+      }
+    },
     "Cliquez une voix pour écouter ses passages. Glissez-la sur une autre pour regrouper une même personne. Mémorisez une voix pour la reconnaître dans les prochaines sessions. Après la transcription, HWYD regroupe les voix d’une même personne, masque l’écho de l’appel capté par le micro et met de côté les voix trop brèves : chaque décision se défait depuis le menu de la voix.": {
       "localizations": {
         "en": {
@@ -3121,6 +3153,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Confirmer : %@"
+          }
+        }
+      }
+    },
+    "Confirmer la fin de la session": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm the end of the session"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmer la fin de la session"
           }
         }
       }
@@ -3749,22 +3797,6 @@
         }
       }
     },
-    "Déplacer": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Move"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Déplacer"
-          }
-        }
-      }
-    },
     "Déplier": {
       "localizations": {
         "en": {
@@ -4117,6 +4149,22 @@
         }
       }
     },
+    "En pause, %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paused, %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En pause, %@"
+          }
+        }
+      }
+    },
     "Encore mieux avec votre contexte": {
       "localizations": {
         "en": {
@@ -4193,6 +4241,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enregistrement du raccourci"
+          }
+        }
+      }
+    },
+    "Enregistrement en cours, %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recording, %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrement en cours, %@"
           }
         }
       }
@@ -6245,6 +6309,22 @@
         }
       }
     },
+    "Le son de l’appel arrive": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The call audio is coming in"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le son de l’appel arrive"
+          }
+        }
+      }
+    },
     "Le store local n’est pas disponible.": {
       "localizations": {
         "en": {
@@ -6417,6 +6497,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lecture interrompue à %lld."
+          }
+        }
+      }
+    },
+    "Les autres participants": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The other participants"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les autres participants"
           }
         }
       }
@@ -10117,6 +10213,22 @@
         }
       }
     },
+    "Terminer ?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminer ?"
+          }
+        }
+      }
+    },
     "Terminer la session": {
       "localizations": {
         "en": {
@@ -11461,6 +11573,54 @@
         }
       }
     },
+    "Votre micro": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your microphone"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre micro"
+          }
+        }
+      }
+    },
+    "Votre micro capte du son": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your microphone picks up sound"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre micro capte du son"
+          }
+        }
+      }
+    },
+    "Votre micro est silencieux": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your microphone is silent"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre micro est silencieux"
+          }
+        }
+      }
+    },
     "Votre note…": {
       "localizations": {
         "en": {
@@ -11794,6 +11954,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "notes de contexte"
+          }
+        }
+      }
+    },
+    "overlay.end.armed": {
+      "comment": "Armed End button of the recording pill: a second click ends the session",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminer"
           }
         }
       }

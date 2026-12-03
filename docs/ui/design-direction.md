@@ -73,6 +73,18 @@ On the first launch, with an empty library, a card opens over the dimmed app. It
 
 Skipping, finishing, or going elsewhere from a menu records the tour as seen. Someone who already has sessions is never interrupted. It opens again from Réglages › Général › Découvrir HWYD and from the Help menu, never over a running capture or the examples. An animation of a recording session is planned to follow the last step; it does not exist yet.
 
+## Recording pill
+
+An optional floating pill (Réglages › Général › Pastille d’enregistrement) repeats the capture status above every app during a session. It is a witness first, controls second, and never an alert: no red, no blinking, copper stays the only state color.
+
+- **Horizontal**: one 32 pt capsule, about 250 pt wide. A 7 pt copper dot and the duration (13 pt monospaced, medium, `mm:ss` then `h:mm:ss`), a separator, two level meters (a muted `mic` or `speaker.wave.2` glyph and four 2 pt mint bars, 14 pt high at most: they say that sound arrives, not how loud), a separator, then Pause, Notes and End. End sits apart, copper with no fill.
+- **Vertical**: the same elements stacked in a 52 pt column, the duration at 11 pt.
+- Buttons are 24 × 24 with a 7 pt radius, like `StudioButtonStyle`; hover fills them with `inset` (copper at 14 % for End). Surface, 1 pt `line` border, a soft shadow and a 0.5 pt hairline. Only Studio tokens and `Studio.Size` values.
+- Idle at 82 % opacity, fully opaque under the pointer.
+- **Pause**: the copper dot becomes two grey bars, the duration drops to 45 % as in the capture view, the meters lie flat, and « Reprendre » becomes the only filled mint control.
+- **End in two steps**, like the consent button: the first click turns End into « Terminer » on filled copper for 4 s (the vertical pill keeps the icon only); a second click within that window ends the session without bringing the app forward; otherwise it reverts. VoiceOver hears « Terminer ? » and activates « Confirmer la fin de la session ».
+- The whole pill moves except its buttons, across screens, and always stays fully within the visible frame of its screen. It follows the app’s appearance setting, not what lies behind it.
+
 ## Règles de sobriété (0.6.0)
 
 - Une action, un nom : démarrer s’appelle « Nouvelle session » partout, avec `record.circle`. Un SF Symbol ne porte qu’un sens : `waveform` reste le logo, `waveform.circle` le mémo, `bubble.left.and.bubble.right` l’échange, `person.2.wave.2` la réunion.
