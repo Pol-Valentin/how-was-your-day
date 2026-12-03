@@ -428,6 +428,9 @@ private typealias StillClock = ManualClock
         let prompt = InactivityPrompt(silence: 300, stopsAt: Date().addingTimeInterval(102))
         render(InactivityCallout(prompt: prompt).padding(24).background(Studio.background).environmentObject(model), size: .init(width: 620, height: 170),
                to: directory.appendingPathComponent("studio-capture-inactivity.png"))
+        let ended = InactivityPrompt(silence: 60, stopsAt: Date().addingTimeInterval(102), app: "Gather")
+        render(InactivityCallout(prompt: ended).padding(24).background(Studio.background).environmentObject(model), size: .init(width: 620, height: 170),
+               to: directory.appendingPathComponent("studio-capture-conversation-ended.png"))
         renderSpeakerEditor(preferences: preferences, into: directory)
         render(MenuContentView().environmentObject(model), size: .init(width: 340, height: 350), to: directory.appendingPathComponent("studio-menu.png"))
         model.calendar.enabled = true

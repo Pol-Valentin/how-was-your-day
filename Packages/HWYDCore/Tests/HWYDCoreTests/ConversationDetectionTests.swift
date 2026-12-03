@@ -258,6 +258,15 @@ final class ConversationDetectorTests: XCTestCase {
         XCTAssertEqual(detector.proposal?.app, gather)
     }
 
+    func testPublishesWhatTheLookedAtAppsDo() {
+        let detector = detector()
+        detector.ignored = [handy.id]
+        activity.report([microphone(handy), sound(gather)])
+        XCTAssertEqual(detector.looked, [sound(gather)])
+        detector.isEnabled = false
+        XCTAssertEqual(detector.looked, [])
+    }
+
     func testIgnoredAppIsNeverProposed() {
         let detector = detector()
         detector.ignored = [handy.id]

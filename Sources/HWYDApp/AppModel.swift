@@ -491,7 +491,8 @@ final class AppModel: ObservableObject {
             captureSession.$offer.sink { [weak self] in self?.microphoneOffer = $0 },
             captureSession.$isSwitchingMicrophone.sink { [weak self] in self?.isSwitchingMicrophone = $0 },
             captureSession.$inactivity.sink { [weak self] in self?.inactivityPrompt = $0 },
-            captureSession.$phase.sink { [weak self] in self?.conversations.isCapturing = $0 != .idle }
+            captureSession.$phase.sink { [weak self] in self?.conversations.isCapturing = $0 != .idle },
+            conversations.$looked.sink { [weak self] in self?.captureSession.observe($0) }
         ]
         microphoneAlerts.follow(captureSession) { [weak self] in self?.showWindow?() }
         inactivityAlerts.follow(captureSession) { [weak self] in self?.showWindow?() }
@@ -861,7 +862,11 @@ final class AppModel: ObservableObject {
     private func showCaptureEnd(_ ending: CaptureEnding) {
         selectedID = ending.sessionID; activeTab = .notes
         refreshAudioUsageIfNeeded()
-        if case .inactivity(let silence) = ending.cause { inactivityAlerts.stopped(after: silence) }
+        switch ending.cause {
+        case .inactivity(let silence): inactivityAlerts.stopped(InactivityText.stopped(after: silence))
+        case .conversationEnded(let app): inactivityAlerts.stopped(InactivityText.stopped(callIn: app))
+        default: break
+        }
         if ending.cause != .requested || ending.finalizationError != nil { showWindow?() }
     }
     // MARK: Heavy work
