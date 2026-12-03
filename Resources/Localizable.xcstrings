@@ -1909,6 +1909,22 @@
         }
       }
     },
+    "Aucun son de l’appel": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No call audio"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun son de l’appel"
+          }
+        }
+      }
+    },
     "Aucune capture en cours.": {
       "localizations": {
         "en": {
@@ -2981,6 +2997,22 @@
         }
       }
     },
+    "Cliquer encore pour terminer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Click again to end"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cliquer encore pour terminer"
+          }
+        }
+      }
+    },
     "Cliquez une voix pour écouter ses passages. Glissez-la sur une autre pour la regrouper. Ouvrez la fiche de la voix pour changer son nom, la séparer ou l’ignorer. Rétablissez une voix ignorée ou trop brève depuis sa tuile.": {
       "localizations": {
         "en": {
@@ -3153,6 +3185,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Confirmer"
+          }
+        }
+      }
+    },
+    "Confirmer la fin de la session": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm the end of the session"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmer la fin de la session"
           }
         }
       }
@@ -4149,6 +4197,22 @@
         }
       }
     },
+    "En pause, %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paused, %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En pause, %@"
+          }
+        }
+      }
+    },
     "Encore mieux avec votre contexte": {
       "localizations": {
         "en": {
@@ -4225,6 +4289,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enregistrement du raccourci"
+          }
+        }
+      }
+    },
+    "Enregistrement en cours, %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recording, %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrement en cours, %@"
           }
         }
       }
@@ -4993,6 +5073,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "HWYD · Rappel de test"
+          }
+        }
+      }
+    },
+    "Horizontale": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Horizontal"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Horizontale"
           }
         }
       }
@@ -6277,6 +6373,22 @@
         }
       }
     },
+    "Le son de l’appel arrive": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The call audio is coming in"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le son de l’appel arrive"
+          }
+        }
+      }
+    },
     "Le store local n’est pas disponible.": {
       "localizations": {
         "en": {
@@ -6449,6 +6561,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lecture interrompue à %lld."
+          }
+        }
+      }
+    },
+    "Les autres participants": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The other participants"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les autres participants"
           }
         }
       }
@@ -7073,6 +7201,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Masquer le détail de %@"
+          }
+        }
+      }
+    },
+    "Masquée": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hidden"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masquée"
           }
         }
       }
@@ -7989,6 +8133,22 @@
         }
       }
     },
+    "Pastille d’enregistrement": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recording pill"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pastille d’enregistrement"
+          }
+        }
+      }
+    },
     "Pause": {
       "localizations": {
         "en": {
@@ -8017,6 +8177,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pendant la conversation"
+          }
+        }
+      }
+    },
+    "Pendant un enregistrement": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "While recording"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pendant un enregistrement"
           }
         }
       }
@@ -9973,6 +10149,22 @@
         }
       }
     },
+    "Terminer ?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminer ?"
+          }
+        }
+      }
+    },
     "Terminer la session": {
       "localizations": {
         "en": {
@@ -10709,6 +10901,22 @@
         }
       }
     },
+    "Une petite fenêtre reste au-dessus des autres applications, y compris en plein écran : durée, niveaux du micro et du son système, pause, reprise et fin de session. Déplacez-la par sa poignée ou ses bords, d’un écran à l’autre ; un clic sur la durée ouvre les notes.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A small window stays above other apps, including full screen: duration, microphone and system sound levels, pause, resume and end of session. Move it by its handle or its edges, from one screen to another; a click on the duration opens the notes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une petite fenêtre reste au-dessus des autres applications, y compris en plein écran : durée, niveaux du micro et du son système, pause, reprise et fin de session. Déplacez-la par sa poignée ou ses bords, d’un écran à l’autre ; un clic sur la durée ouvre les notes."
+          }
+        }
+      }
+    },
     "Une réunion va commencer": {
       "localizations": {
         "en": {
@@ -10865,6 +11073,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Version %@"
+          }
+        }
+      }
+    },
+    "Verticale": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vertical"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verticale"
           }
         }
       }
@@ -11269,6 +11493,54 @@
         }
       }
     },
+    "Votre micro": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your microphone"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre micro"
+          }
+        }
+      }
+    },
+    "Votre micro capte du son": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your microphone picks up sound"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre micro capte du son"
+          }
+        }
+      }
+    },
+    "Votre micro est silencieux": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your microphone is silent"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre micro est silencieux"
+          }
+        }
+      }
+    },
     "Votre note…": {
       "localizations": {
         "en": {
@@ -11602,6 +11874,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "notes de contexte"
+          }
+        }
+      }
+    },
+    "overlay.end.armed": {
+      "comment": "Armed End button of the recording pill: a second click ends the session",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminer"
           }
         }
       }

@@ -20,6 +20,7 @@ Entries describe what a user observes. The detailed release notes published on G
 ## [0.19.0] - 2026-11-28
 
 ### Added
+- An optional floating pill shows the running recording above every app, including full screen: a copper dot and the duration, whether your microphone and the call audio pick up sound, then Pause (Resume while paused), Notes and End. Ending takes two clicks: the first turns the button into « Terminer », the second within 4 s ends the session, otherwise it reverts. The pill dims slightly until the pointer comes near, does not take focus from your call, moves by any part that is not a button, from one screen to another, keeps its place and always stays fully on screen. Choose Horizontal or Vertical in Settings › General › Recording pill; it is hidden by default.
 - The type of a finished session can be changed from the label above its title (« Mémo », « Échange », « Réunion »), without resuming the recording. A voice memo turned into a meeting does not gain a consent declaration: its export still records that none was made.
 
 ### Changed

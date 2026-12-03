@@ -26,6 +26,39 @@ import HWYDCore
         guard fallback.appearancePreference == .system else { throw CaptureFailure(message: "Invalid preference must follow system") }
         print("Appearance persistence, system fallback and demo/test isolation: PASS")
     }
+    private static func checkRecordingOverlay(directory: URL) async throws {
+        let preferences = InMemorySettings()
+        let saved = AppModel(environment: try .synthetic(directory: directory, preferences: preferences))
+        guard saved.recordingOverlay == .hidden else { throw CaptureFailure(message: "The recording overlay must start hidden") }
+        saved.recordingOverlay = .vertical
+        let reopened = AppModel(environment: try .synthetic(directory: directory, preferences: preferences))
+        guard reopened.recordingOverlay == .vertical else { throw CaptureFailure(message: "The overlay setting did not survive reopening") }
+        let model = AppModel(environment: .preview(capture: .simulated { SimulatedCapture(animatesLevels: false) }))
+        var shown: [Bool] = []
+        let watch = model.showsRecordingOverlay.sink { shown.append($0) }
+        defer { watch.cancel() }
+        model.startCapture()
+        try await waitUntil("Overlay check: no capture") { model.activeCaptureID != nil }
+        guard shown == [false] else { throw CaptureFailure(message: "The overlay showed while turned off: \(shown)") }
+        model.recordingOverlay = .horizontal
+        guard shown == [false, true] else { throw CaptureFailure(message: "The overlay did not show once turned on: \(shown)") }
+        await model.stopCapture(reveal: false).value
+        try await waitUntil("Overlay check: capture did not stop") { model.activeCaptureID == nil }
+        guard shown == [false, true, false] else { throw CaptureFailure(message: "The overlay did not hide after the capture: \(shown)") }
+        print("Recording overlay: hidden by default, shown only during a capture once a layout is picked, kept across launches: PASS")
+        // Ending from the pill takes two presses within the window; the check moves the clock itself.
+        let clock = ManualClock(), end = EndConfirmation(clock: clock)
+        guard !end.press(), end.armed else { throw CaptureFailure(message: "A first press on End must only arm it") }
+        guard end.press(), !end.armed else { throw CaptureFailure(message: "A second press within the window must end the session") }
+        guard !end.press() else { throw CaptureFailure(message: "End must arm again after a confirmation") }
+        clock.advance(by: EndConfirmation.window - .milliseconds(1))
+        guard end.armed else { throw CaptureFailure(message: "End disarmed before its window") }
+        clock.advance(by: .milliseconds(1))
+        try await waitUntil("End must disarm once its window passes") { !end.armed }
+        guard !end.press(), end.armed else { throw CaptureFailure(message: "A press after the window must arm End again, not end the session") }
+        end.disarm()
+        print("Recording pill: End arms on a first press, ends on a second within 4 s, disarms after: PASS")
+    }
     /// The root gives every synthetic mode in-memory preferences, no store of the user, no
     /// keychain, and a capture that never opens the microphone.
     private static func checkSyntheticEnvironments(directory: URL) async throws {
@@ -706,6 +739,7 @@ import HWYDCore
         try await checkMicrophoneSwitch(directory: directory.appendingPathComponent("microphone-test"))
         try await checkNoMicrophone(directory: directory.appendingPathComponent("no-microphone-test"))
         try await checkSyntheticEnvironments(directory: directory.appendingPathComponent("environments-test"))
+        try await checkRecordingOverlay(directory: directory.appendingPathComponent("overlay-test"))
         let notices = RecordingNotifier(), coordinator = WorkCoordinator()
         // The capture clock is the check's: the timer moves only when the check advances it.
         let captureClock = ManualClock()

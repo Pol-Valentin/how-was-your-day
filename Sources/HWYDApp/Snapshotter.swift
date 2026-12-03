@@ -1,6 +1,8 @@
 import AppKit
 import SwiftUI
 import HWYDCore
+/// The shared manual clock, named apart from the snapshots' capture clock below.
+private typealias StillClock = ManualClock
 
 @MainActor enum Snapshotter {
     static func run(into directory: URL) {
@@ -250,9 +252,24 @@ import HWYDCore
         clock.time = 1122; capture.emit(.levels(mic: 0.65, system: 0.35))
         settle { model.elapsed == 1122 && model.micLevel == 0.65 }
         render(RootView().environmentObject(model), size: .init(width: 1080, height: 850), to: directory.appendingPathComponent("studio-capture.png"))
+        let renderOverlay = { (name: String, layout: RecordingOverlayLayout, end: EndConfirmation) in
+            let saved = model.recordingOverlay
+            model.recordingOverlay = layout
+            render(RecordingOverlayView(end: end).environmentObject(model), size: layout == .vertical ? .init(width: 120, height: 330) : .init(width: 340, height: 80),
+                   to: directory.appendingPathComponent(name))
+            model.recordingOverlay = saved
+        }
+        renderOverlay("studio-overlay.png", .horizontal, EndConfirmation())
+        renderOverlay("studio-overlay-vertical.png", .vertical, EndConfirmation())
+        let armed = EndConfirmation(clock: StillClock()) // never advanced: End stays armed
+        _ = armed.press()
+        renderOverlay("studio-overlay-end-armed.png", .horizontal, armed)
+        renderOverlay("studio-overlay-vertical-end-armed.png", .vertical, armed)
         model.toggleCapturePause()
         settle { model.isCapturePaused }
         render(RootView().environmentObject(model), size: .init(width: 1080, height: 850), to: directory.appendingPathComponent("studio-capture-paused.png"))
+        renderOverlay("studio-overlay-paused.png", .horizontal, EndConfirmation())
+        renderOverlay("studio-overlay-vertical-paused.png", .vertical, EndConfirmation())
         model.toggleCapturePause()
         settle { !model.isCapturePaused }
         render(NotepadWindow().environmentObject(model), size: .init(width: 500, height: 650), to: directory.appendingPathComponent("studio-notepad.png"))
