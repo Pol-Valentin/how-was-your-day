@@ -111,6 +111,8 @@ Use fresh test directories. Demo, snapshot, self-test and UI-test modes never ca
 
 ## MCP
 
+**Claude Desktop** (conversations and Cowork): in the Finder, open the app with Show Package Contents, then double-click `Contents/Resources/hwyd.mcpb` and confirm in Claude Desktop. It requires the app in `/Applications`. Claude Desktop warns that Anthropic has not verified the developer, as it does for any extension installed from a file.
+
 The restricted ACP summary handoff also accepts optional transcript references for a spoken recording agreement. The session can replay the corresponding excerpt locally.
 
 Codex and other stdio MCP clients can launch the bundled server. Configure your client with the absolute path to the executable:
