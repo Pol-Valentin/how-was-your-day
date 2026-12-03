@@ -113,50 +113,18 @@
         }
       }
     },
-    "%@ a refusé de produire cette synthèse. Aucun résultat n’a été enregistré.": {
+    "%@ a accès à vos sessions. Ouvrez une nouvelle session pour qu’il les voie.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ declined to produce this summary. No result was saved."
+            "value": "%@ can read your sessions. Open a new session for it to see them."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ a refusé de produire cette synthèse. Aucun résultat n’a été enregistré."
-          }
-        }
-      }
-    },
-    "%@ a refusé la clé API (HTTP %lld). %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ rejected the API key (HTTP %2$lld). %3$@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ a refusé la clé API (HTTP %lld). %@"
-          }
-        }
-      }
-    },
-    "%@ a refusé la synthèse (HTTP %lld). %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ rejected the summary (HTTP %2$lld). %3$@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ a refusé la synthèse (HTTP %lld). %@"
+            "value": "%@ a accès à vos sessions. Ouvrez une nouvelle session pour qu’il les voie."
           }
         }
       }
@@ -177,6 +145,22 @@
         }
       }
     },
+    "%@ de parole : trop peu pour retenir cette voix.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ of speech: too little to remember this voice."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ de parole : trop peu pour retenir cette voix."
+          }
+        }
+      }
+    },
     "%@ du %@": {
       "localizations": {
         "en": {
@@ -193,6 +177,22 @@
         }
       }
     },
+    "%@ est exclue de la reconnaissance : sa voix ne sera pas retenue.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ is excluded from recognition: their voice will not be remembered."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ est exclue de la reconnaissance : sa voix ne sera pas retenue."
+          }
+        }
+      }
+    },
     "%@ est exclue de la reconnaissance. Levez l’exclusion dans Réglages › Audio et voix.": {
       "localizations": {
         "en": {
@@ -205,6 +205,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ est exclue de la reconnaissance. Levez l’exclusion dans Réglages › Audio et voix."
+          }
+        }
+      }
+    },
+    "%@ est introuvable.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ cannot be found."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ est introuvable."
           }
         }
       }
@@ -321,18 +337,18 @@
         }
       }
     },
-    "%@ limite les requêtes ou le quota est épuisé (HTTP 429). %@": {
+    "%@ n’a pas accepté la configuration : %@": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ is rate limiting requests or the quota is exhausted (HTTP 429). %2$@"
+            "value": "%@ did not accept the configuration: %@"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ limite les requêtes ou le quota est épuisé (HTTP 429). %@"
+            "value": "%@ n’a pas accepté la configuration : %@"
           }
         }
       }
@@ -529,18 +545,18 @@
         }
       }
     },
-    "%@, nouvel essai": {
+    "%@ · %@ de parole": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@, retrying"
+            "value": "%1$@ · %2$@ of speech"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@, nouvel essai"
+            "value": "%@ · %@ de parole"
           }
         }
       }
@@ -1077,70 +1093,6 @@
         }
       }
     },
-    "128k tokens": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "128k tokens"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "128k tokens"
-          }
-        }
-      }
-    },
-    "16k tokens": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "16k tokens"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "16k tokens"
-          }
-        }
-      }
-    },
-    "32k tokens": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "32k tokens"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "32k tokens"
-          }
-        }
-      }
-    },
-    "64k tokens": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "64k tokens"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "64k tokens"
-          }
-        }
-      }
-    },
     "AVANT %@": {
       "localizations": {
         "en": {
@@ -1169,6 +1121,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Accès calendrier requis dans les réglages macOS."
+          }
+        }
+      }
+    },
+    "Accès des agents": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agent access"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accès des agents"
+          }
+        }
+      }
+    },
+    "Accès donné": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Access given"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accès donné"
           }
         }
       }
@@ -1221,22 +1205,6 @@
         }
       }
     },
-    "Activez un modèle dans les réglages pour générer une synthèse.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Turn on a model in Settings to generate a summary."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Activez un modèle dans les réglages pour générer une synthèse."
-          }
-        }
-      }
-    },
     "Activé": {
       "localizations": {
         "en": {
@@ -1281,38 +1249,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Actualiser"
-          }
-        }
-      }
-    },
-    "Actualiser la liste": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Refresh List"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Actualiser la liste"
-          }
-        }
-      }
-    },
-    "Adresse du serveur local": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Local server address"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Adresse du serveur local"
           }
         }
       }
@@ -1413,18 +1349,18 @@
         }
       }
     },
-    "Agents et exports": {
+    "Agents de ce Mac": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Agents and exports"
+            "value": "Agents on this Mac"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Agents et exports"
+            "value": "Agents de ce Mac"
           }
         }
       }
@@ -1621,6 +1557,22 @@
         }
       }
     },
+    "Arrêter l’extrait": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop excerpt"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrêter l’extrait"
+          }
+        }
+      }
+    },
     "Arrêter l’écoute": {
       "localizations": {
         "en": {
@@ -1729,6 +1681,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aucun agent compatible trouvé sur ce Mac. D’autres options sont dans Réglages › Synthèse."
+          }
+        }
+      }
+    },
+    "Aucun agent pris en charge sur ce Mac": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No supported agent on this Mac"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun agent pris en charge sur ce Mac"
+          }
+        }
+      }
+    },
+    "Aucun agent pris en charge trouvé sur ce Mac. Les autres options sont dans Réglages › Accès des agents.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No supported agent found on this Mac. Other options are in Settings › Agent access."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun agent pris en charge trouvé sur ce Mac. Les autres options sont dans Réglages › Accès des agents."
           }
         }
       }
@@ -1873,6 +1857,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aucun passage attribué à cette voix."
+          }
+        }
+      }
+    },
+    "Aucun son de l’appel": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No call audio"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun son de l’appel"
           }
         }
       }
@@ -2085,22 +2085,6 @@
         }
       }
     },
-    "Autoriser les agents à modifier notes et noms": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Allow agents to edit notes and names"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Autoriser les agents à modifier notes et noms"
-          }
-        }
-      }
-    },
     "Autoriser les calendriers": {
       "localizations": {
         "en": {
@@ -2129,6 +2113,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Autre"
+          }
+        }
+      }
+    },
+    "Autre agent": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other agent"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autre agent"
+          }
+        }
+      }
+    },
+    "Autres façons de nommer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other ways to name"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autres façons de nommer"
           }
         }
       }
@@ -2229,38 +2245,6 @@
         }
       }
     },
-    "Brouillon local, à relire": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Local draft, review it"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Brouillon local, à relire"
-          }
-        }
-      }
-    },
-    "Brouillon rédigé par %@, à relire": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Draft written by %@, review it"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Brouillon rédigé par %@, à relire"
-          }
-        }
-      }
-    },
     "Brouillon à relire": {
       "localizations": {
         "en": {
@@ -2277,18 +2261,18 @@
         }
       }
     },
-    "CONSENTEMENT RECUEILLI ✦ PERSONNES INFORMÉES ✦ ": {
+    "CONSENTEMENT RECUEILLI ✦ ENREGISTREMENT ✦ ": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "CONSENT OBTAINED ✦ PEOPLE INFORMED ✦ "
+            "value": "CONSENT RECORDED ✦ RECORDING ✦ "
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "CONSENTEMENT RECUEILLI ✦ PERSONNES INFORMÉES ✦ "
+            "value": "CONSENTEMENT RECUEILLI ✦ ENREGISTREMENT ✦ "
           }
         }
       }
@@ -2549,22 +2533,6 @@
         }
       }
     },
-    "Cette personne est exclue de la reconnaissance.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "This person is excluded from recognition."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cette personne est exclue de la reconnaissance."
-          }
-        }
-      }
-    },
     "Cette réunion n’est plus disponible ou a été déplacée.": {
       "localizations": {
         "en": {
@@ -2709,6 +2677,22 @@
         }
       }
     },
+    "Choisir": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir"
+          }
+        }
+      }
+    },
     "Choisir la langue": {
       "localizations": {
         "en": {
@@ -2805,22 +2789,6 @@
         }
       }
     },
-    "Choisissez le modèle qui résume vos sessions, sur ce Mac ou chez un fournisseur.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choose the model that summarizes your sessions, on this Mac or with a provider."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choisissez le modèle qui résume vos sessions, sur ce Mac ou chez un fournisseur."
-          }
-        }
-      }
-    },
     "Choisissez les calendriers à suivre.": {
       "localizations": {
         "en": {
@@ -2869,34 +2837,34 @@
         }
       }
     },
-    "Choisissez un modèle": {
+    "Choisissez l’agent qui résume vos sessions, comme Claude Code ou Codex.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose a model"
+            "value": "Choose the agent that summarizes your sessions, such as Claude Code or Codex."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choisissez un modèle"
+            "value": "Choisissez l’agent qui résume vos sessions, comme Claude Code ou Codex."
           }
         }
       }
     },
-    "Choisissez un modèle %@ dans les réglages de synthèse.": {
+    "Choisissez un agent dans les réglages pour générer une synthèse.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose a model for %@ in the summary settings."
+            "value": "Choose an agent in the settings to generate a summary."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choisissez un modèle %@ dans les réglages de synthèse."
+            "value": "Choisissez un agent dans les réglages pour générer une synthèse."
           }
         }
       }
@@ -2933,82 +2901,82 @@
         }
       }
     },
-    "Cliquez une voix pour écouter ses passages. Glissez-la sur une autre pour regrouper une même personne. Mémorisez une voix pour la reconnaître dans les prochaines sessions. Après la transcription, HWYD regroupe les voix d’une même personne, masque l’écho de l’appel capté par le micro et met de côté les voix trop brèves : chaque décision se défait depuis le menu de la voix.": {
+    "Claude Desktop est introuvable.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Click a voice to listen to its passages. Drag it onto another one to merge the same person. Remember a voice to recognize it in future sessions. After transcription, HWYD merges the voices of one person, hides the echo of the call picked up by the microphone and sets aside voices that are too brief: each decision can be undone from the voice’s menu."
+            "value": "Claude Desktop cannot be found."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cliquez une voix pour écouter ses passages. Glissez-la sur une autre pour regrouper une même personne. Mémorisez une voix pour la reconnaître dans les prochaines sessions. Après la transcription, HWYD regroupe les voix d’une même personne, masque l’écho de l’appel capté par le micro et met de côté les voix trop brèves : chaque décision se défait depuis le menu de la voix."
+            "value": "Claude Desktop est introuvable."
           }
         }
       }
     },
-    "Clé %@": {
+    "Claude Desktop ne peut pas recevoir l’accès pour l’instant.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ key"
+            "value": "Claude Desktop cannot be given access right now."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Clé %@"
+            "value": "Claude Desktop ne peut pas recevoir l’accès pour l’instant."
           }
         }
       }
     },
-    "Clé %@ supprimée.": {
+    "Claude Desktop, Claude Code, Codex et Gemini CLI reçoivent l’accès en un clic une fois installés.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ key removed."
+            "value": "Once installed, Claude Desktop, Claude Code, Codex and Gemini CLI get access in one click."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Clé %@ supprimée."
+            "value": "Claude Desktop, Claude Code, Codex et Gemini CLI reçoivent l’accès en un clic une fois installés."
           }
         }
       }
     },
-    "Clé API": {
+    "Cliquer encore pour terminer": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "API key"
+            "value": "Click again to end"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Clé API"
+            "value": "Cliquer encore pour terminer"
           }
         }
       }
     },
-    "Clé API : %@": {
+    "Cliquez une voix pour écouter ses passages. Glissez-la sur une autre pour la regrouper. Ouvrez la fiche de la voix pour changer son nom, la séparer ou l’ignorer. Rétablissez une voix ignorée ou trop brève depuis sa tuile.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "API key: %@"
+            "value": "Click a voice to hear its passages. Drag it onto another voice to group them. Open the voice editor to rename, separate, or ignore a voice. Use the tile to restore an ignored or very short voice."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Clé API : %@"
+            "value": "Cliquez une voix pour écouter ses passages. Glissez-la sur une autre pour la regrouper. Ouvrez la fiche de la voix pour changer son nom, la séparer ou l’ignorer. Rétablissez une voix ignorée ou trop brève depuis sa tuile."
           }
         }
       }
@@ -3061,22 +3029,6 @@
         }
       }
     },
-    "Compter parmi les voix à nommer": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Count among the voices to name"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compter parmi les voix à nommer"
-          }
-        }
-      }
-    },
     "Comptes Google, iCloud et Outlook ajoutés à l’app Calendrier de macOS.": {
       "localizations": {
         "en": {
@@ -3093,18 +3045,34 @@
         }
       }
     },
-    "Configurez un modèle et une URL HTTP locale (localhost, 127.0.0.1 ou ::1).": {
+    "Configuration MCP copiée.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Set a model and a local HTTP URL (localhost, 127.0.0.1 or ::1)."
+            "value": "MCP configuration copied."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Configurez un modèle et une URL HTTP locale (localhost, 127.0.0.1 ou ::1)."
+            "value": "Configuration MCP copiée."
+          }
+        }
+      }
+    },
+    "Configuré par une ancienne version : réparer le met à jour.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set up by an earlier version: repairing updates it."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configuré par une ancienne version : réparer le met à jour."
           }
         }
       }
@@ -3125,18 +3093,34 @@
         }
       }
     },
-    "Confirmer : %@": {
+    "Confirmer la fin de la session": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Confirm: %@"
+            "value": "Confirm the end of the session"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Confirmer : %@"
+            "value": "Confirmer la fin de la session"
+          }
+        }
+      }
+    },
+    "Confirmez l’installation dans Claude Desktop, puis revenez ici.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm the installation in Claude Desktop, then come back here."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmez l’installation dans Claude Desktop, puis revenez ici."
           }
         }
       }
@@ -3205,28 +3189,12 @@
         }
       }
     },
-    "Consentement déclaré à %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Consent declared at %@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Consentement déclaré à %@"
-          }
-        }
-      }
-    },
     "Consentement recueilli": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Consent obtained"
+            "value": "Consent recorded"
           }
         },
         "fr": {
@@ -3253,22 +3221,6 @@
         }
       }
     },
-    "Contexte chargé dans le serveur": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Context loaded in the server"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Contexte chargé dans le serveur"
-          }
-        }
-      }
-    },
     "Continuer": {
       "localizations": {
         "en": {
@@ -3285,6 +3237,22 @@
         }
       }
     },
+    "Conversations et tâches Cowork lancées depuis l’app Claude Desktop.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conversations and Cowork tasks started from the Claude Desktop app."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conversations et tâches Cowork lancées depuis l’app Claude Desktop."
+          }
+        }
+      }
+    },
     "Conversion audio impossible.": {
       "localizations": {
         "en": {
@@ -3297,6 +3265,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Conversion audio impossible."
+          }
+        }
+      }
+    },
+    "Copier la configuration": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy configuration"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copier la configuration"
           }
         }
       }
@@ -3381,6 +3365,70 @@
         }
       }
     },
+    "Cursor, VS Code… : ajoutez HWYD à sa configuration MCP.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursor, VS Code…: add HWYD to its MCP configuration."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursor, VS Code… : ajoutez HWYD à sa configuration MCP."
+          }
+        }
+      }
+    },
+    "Dans cette session": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In this session"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans cette session"
+          }
+        }
+      }
+    },
+    "Demandez l’accord de chaque personne au début de l’enregistrement.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask everyone for consent at the start of the recording."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demandez l’accord de chaque personne au début de l’enregistrement."
+          }
+        }
+      }
+    },
+    "Demandez à votre agent « qu’a-t-on décidé avec Paul mardi ? » : il ira chercher la réponse dans vos sessions.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask your agent “what did we decide with Paul on Tuesday?”: it will look for the answer in your sessions."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demandez à votre agent « qu’a-t-on décidé avec Paul mardi ? » : il ira chercher la réponse dans vos sessions."
+          }
+        }
+      }
+    },
     "Dernière recherche : %@": {
       "localizations": {
         "en": {
@@ -3445,18 +3493,50 @@
         }
       }
     },
-    "Données et agents": {
+    "Disponible dans vos nouvelles sessions %@.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Data & Agents"
+            "value": "Available in your new %@ sessions."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Données et agents"
+            "value": "Disponible dans vos nouvelles sessions %@."
+          }
+        }
+      }
+    },
+    "Donner accès": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Give access"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Donner accès"
+          }
+        }
+      }
+    },
+    "Données": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Données"
           }
         }
       }
@@ -3781,22 +3861,6 @@
         }
       }
     },
-    "Désactiver le raisonnement étendu": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Disable extended reasoning"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Désactiver le raisonnement étendu"
-          }
-        }
-      }
-    },
     "Désactivé": {
       "localizations": {
         "en": {
@@ -4117,6 +4181,22 @@
         }
       }
     },
+    "En pause, %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paused, %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En pause, %@"
+          }
+        }
+      }
+    },
     "Encore mieux avec votre contexte": {
       "localizations": {
         "en": {
@@ -4197,6 +4277,22 @@
         }
       }
     },
+    "Enregistrement en cours, %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recording, %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrement en cours, %@"
+          }
+        }
+      }
+    },
     "Enregistrement…": {
       "localizations": {
         "en": {
@@ -4209,22 +4305,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enregistrement…"
-          }
-        }
-      }
-    },
-    "Enregistrer": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Save"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enregistrer"
           }
         }
       }
@@ -4309,38 +4389,6 @@
         }
       }
     },
-    "Enregistrez une clé API %@ dans les réglages de synthèse.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Save an API key for %@ in the summary settings."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enregistrez une clé API %@ dans les réglages de synthèse."
-          }
-        }
-      }
-    },
-    "Enregistrez une clé pour afficher les modèles": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Save a key to list the models"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enregistrez une clé pour afficher les modèles"
-          }
-        }
-      }
-    },
     "Enregistrez une réunion, un appel ou une idée. Prenez vos notes pendant que la conversation suit son cours.": {
       "localizations": {
         "en": {
@@ -4369,22 +4417,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enregistré sur ce Mac"
-          }
-        }
-      }
-    },
-    "Enregistrée": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Saved"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enregistrée"
           }
         }
       }
@@ -4629,22 +4661,6 @@
         }
       }
     },
-    "Extraction des faits %lld/%lld": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Extracting facts %1$lld/%2$lld"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Extraction des faits %lld/%lld"
-          }
-        }
-      }
-    },
     "Facultatif. Sans nom, la session s’appelle d’après son type et l’heure de début. Vous pourrez le changer ensuite.": {
       "localizations": {
         "en": {
@@ -4737,22 +4753,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Formes d’onde indisponibles"
-          }
-        }
-      }
-    },
-    "Fournisseur": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Provider"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fournisseur"
           }
         }
       }
@@ -4933,6 +4933,22 @@
         }
       }
     },
+    "HWYD est désactivé dans la configuration de %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HWYD is turned off in the %@ configuration."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HWYD est désactivé dans la configuration de %@."
+          }
+        }
+      }
+    },
     "HWYD lit les calendriers que vous choisissez pour vous rappeler d’enregistrer et nommer chaque session d’après sa réunion. Aucun événement n’est modifié.": {
       "localizations": {
         "en": {
@@ -4961,6 +4977,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "HWYD · Rappel de test"
+          }
+        }
+      }
+    },
+    "Horizontale": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Horizontal"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Horizontale"
           }
         }
       }
@@ -5013,22 +5045,6 @@
         }
       }
     },
-    "Identifiant du modèle": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Model identifier"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Identifiant du modèle"
-          }
-        }
-      }
-    },
     "Identité vocale : %@": {
       "localizations": {
         "en": {
@@ -5045,18 +5061,18 @@
         }
       }
     },
-    "Ignorer cette voix (écho, bruit)": {
+    "Ignorer cette voix": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ignore This Voice (Echo, Noise)"
+            "value": "Ignore this voice"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ignorer cette voix (écho, bruit)"
+            "value": "Ignorer cette voix"
           }
         }
       }
@@ -5073,6 +5089,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Il faut au moins 20 secondes de parole propre pour cette voix, sans chevauchement."
+          }
+        }
+      }
+    },
+    "Ils lisent les synthèses, décisions et transcripts de vos sessions. Ils ne modifient rien et n’accèdent jamais à l’audio ni aux empreintes vocales.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "They read your sessions' summaries, decisions and transcripts. They change nothing and never access audio or voice prints."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ils lisent les synthèses, décisions et transcripts de vos sessions. Ils ne modifient rien et n’accèdent jamais à l’audio ni aux empreintes vocales."
+          }
+        }
+      }
+    },
+    "Ils lisent vos sessions sans jamais les modifier. Les autres agents sont dans Réglages › Accès des agents.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "They read your sessions without ever changing them. Other agents are in Settings › Agent access."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ils lisent vos sessions sans jamais les modifier. Les autres agents sont dans Réglages › Accès des agents."
           }
         }
       }
@@ -5189,34 +5237,18 @@
         }
       }
     },
-    "Indiquez le contexte chargé dans LM Studio. HWYD traite les longues sessions par portions bornées et rédige chaque sujet à partir de ses sources. Un grand contexte serveur n’augmente pas automatiquement la taille des requêtes. Pour limiter la mémoire, chargez un seul modèle et une seule requête à la fois : ce réglage ne modifie pas la mémoire allouée par le serveur.": {
+    "Indisponible": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enter the context loaded in LM Studio. HWYD processes long sessions in bounded chunks and writes each topic from its sources. A large server context does not automatically increase request size. To limit memory, load a single model and one request at a time: this setting does not change the memory allocated by the server."
+            "value": "Unavailable"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Indiquez le contexte chargé dans LM Studio. HWYD traite les longues sessions par portions bornées et rédige chaque sujet à partir de ses sources. Un grand contexte serveur n’augmente pas automatiquement la taille des requêtes. Pour limiter la mémoire, chargez un seul modèle et une seule requête à la fois : ce réglage ne modifie pas la mémoire allouée par le serveur."
-          }
-        }
-      }
-    },
-    "Informez chaque personne présente et obtenez son accord, puis déclarez-le ici avant de démarrer. Votre déclaration et son heure sont consignées dans la session et ses exports. Elle ne vaut pas consentement à mémoriser une voix.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tell everyone present and get their agreement, then declare it here before starting. Your declaration and its time are recorded in the session and its exports. It is not consent to remember a voice."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Informez chaque personne présente et obtenez son accord, puis déclarez-le ici avant de démarrer. Votre déclaration et son heure sont consignées dans la session et ses exports. Elle ne vaut pas consentement à mémoriser une voix."
+            "value": "Indisponible"
           }
         }
       }
@@ -5397,38 +5429,6 @@
         }
       }
     },
-    "J’ai informé les personnes présentes": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Everyone present has been informed"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "J’ai informé les personnes présentes"
-          }
-        }
-      }
-    },
-    "LM Studio ou Ollama, API OpenAI-compatible et JSON Schema requis. Seules les adresses de boucle locale sont acceptées.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "LM Studio or Ollama, with an OpenAI-compatible API and JSON Schema support. Only loopback addresses are accepted."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "LM Studio ou Ollama, API OpenAI-compatible et JSON Schema requis. Seules les adresses de boucle locale sont acceptées."
-          }
-        }
-      }
-    },
     "La calibration nécessite diarize: true dans la requête.": {
       "localizations": {
         "en": {
@@ -5461,6 +5461,22 @@
         }
       }
     },
+    "La capture n’a pas pu repartir après un changement de format du micro : %@. La session a été arrêtée, l’audio est conservé.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The capture could not restart after the microphone changed format: %@. The session was stopped; its audio is kept."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La capture n’a pas pu repartir après un changement de format du micro : %@. La session a été arrêtée, l’audio est conservé."
+          }
+        }
+      }
+    },
     "La capture n’a pas pu repartir après un changement de sortie audio : %@. La session a été arrêtée, l’audio est conservé.": {
       "localizations": {
         "en": {
@@ -5473,22 +5489,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "La capture n’a pas pu repartir après un changement de sortie audio : %@. La session a été arrêtée, l’audio est conservé."
-          }
-        }
-      }
-    },
-    "La clé n’a pas été enregistrée.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The key was not saved."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La clé n’a pas été enregistrée."
           }
         }
       }
@@ -5653,18 +5653,18 @@
         }
       }
     },
-    "La synthèse démarre seule 10 secondes après que la session est prête : transcript terminé et chaque voix nommée, confirmée ou ignorée. Une tentative par version du transcript, jusqu’à obtenir une synthèse ; ensuite, la régénérer reste votre choix. Les sessions terminées avant l’activation ne sont pas traitées. Avec un fournisseur en ligne, le transcript lui est envoyé sans autre action.": {
+    "La synthèse démarre seule 10 secondes après que la session est prête : transcript terminé et chaque voix nommée, confirmée ou ignorée. Une tentative par version du transcript, jusqu’à obtenir une synthèse ; ensuite, la régénérer reste votre choix. Les sessions terminées avant l’activation ne sont pas traitées. L’agent reçoit alors la session sans autre action de votre part.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The summary starts on its own 10 seconds after the session is ready: transcript complete and every voice named, confirmed or ignored. One attempt per transcript version, until a summary exists; after that, regenerating it is your choice. Sessions that ended before you turned this on are not processed. With a hosted provider, the transcript is sent to it without any further action."
+            "value": "The summary starts on its own 10 seconds after the session is ready: transcript complete and every voice named, confirmed or ignored. One attempt per transcript version, until a summary exists; after that, regenerating it is your choice. Sessions that ended before you turned this on are not processed. The agent then receives the session without any further action from you."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La synthèse démarre seule 10 secondes après que la session est prête : transcript terminé et chaque voix nommée, confirmée ou ignorée. Une tentative par version du transcript, jusqu’à obtenir une synthèse ; ensuite, la régénérer reste votre choix. Les sessions terminées avant l’activation ne sont pas traitées. Avec un fournisseur en ligne, le transcript lui est envoyé sans autre action."
+            "value": "La synthèse démarre seule 10 secondes après que la session est prête : transcript terminé et chaque voix nommée, confirmée ou ignorée. Une tentative par version du transcript, jusqu’à obtenir une synthèse ; ensuite, la régénérer reste votre choix. Les sessions terminées avant l’activation ne sont pas traitées. L’agent reçoit alors la session sans autre action de votre part."
           }
         }
       }
@@ -5745,22 +5745,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lance la capture sans ouvrir la visio"
-          }
-        }
-      }
-    },
-    "Lancez la génération avec votre modèle local. Vos notes et votre transcript restent indépendants.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Generate it with your local model. Your notes and transcript remain independent."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lancez la génération avec votre modèle local. Vos notes et votre transcript restent indépendants."
           }
         }
       }
@@ -6005,6 +5989,22 @@
         }
       }
     },
+    "Le micro change de format en boucle, la capture ne peut pas le suivre.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The microphone keeps changing format; the capture cannot follow it."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le micro change de format en boucle, la capture ne peut pas le suivre."
+          }
+        }
+      }
+    },
     "Le micro enregistré pendant toute la session. Par défaut, le dernier choisi s’il est branché, sinon l’entrée par défaut du Mac. Vous pourrez en changer pendant l’enregistrement.": {
       "localizations": {
         "en": {
@@ -6037,22 +6037,6 @@
         }
       }
     },
-    "Le modèle a atteint la limite de sortie avant de terminer la synthèse. Aucun résultat partiel n’a été enregistré.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The model reached its output limit before finishing the summary. No partial result was saved."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le modèle a atteint la limite de sortie avant de terminer la synthèse. Aucun résultat partiel n’a été enregistré."
-          }
-        }
-      }
-    },
     "Le modèle a renvoyé une synthèse incohérente : %@. Aucun résultat n’a été enregistré.": {
       "localizations": {
         "en": {
@@ -6069,38 +6053,6 @@
         }
       }
     },
-    "Le modèle a renvoyé une synthèse invalide ou des références inconnues.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The model returned an invalid summary or unknown references."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le modèle a renvoyé une synthèse invalide ou des références inconnues."
-          }
-        }
-      }
-    },
-    "Le moteur local ne prend pas en charge le schéma JSON demandé. Vérifiez sa compatibilité avec les sorties structurées.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The local engine doesn’t support the requested JSON schema. Check that it supports structured outputs."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le moteur local ne prend pas en charge le schéma JSON demandé. Vérifiez sa compatibilité avec les sorties structurées."
-          }
-        }
-      }
-    },
     "Le nom doit contenir entre 1 et 120 caractères.": {
       "localizations": {
         "en": {
@@ -6113,22 +6065,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Le nom doit contenir entre 1 et 120 caractères."
-          }
-        }
-      }
-    },
-    "Le nom s’applique à cette voix dans toute la session. Mémorisez-la pour la reconnaître dans les prochaines.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The name applies to this voice throughout the session. Remember it so HWYD recognizes it in future sessions."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le nom s’applique à cette voix dans toute la session. Mémorisez-la pour la reconnaître dans les prochaines."
           }
         }
       }
@@ -6181,50 +6117,18 @@
         }
       }
     },
-    "Le serveur local a refusé la synthèse (HTTP %lld). Consultez son journal.": {
+    "Le son de l’appel arrive": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The local server rejected the summary (HTTP %lld). Check its log."
+            "value": "The call audio is coming in"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le serveur local a refusé la synthèse (HTTP %lld). Consultez son journal."
-          }
-        }
-      }
-    },
-    "Le serveur local exige un token d’authentification. Cette version ne sait pas encore le transmettre.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The local server requires an authentication token. This version can’t send one yet."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le serveur local exige un token d’authentification. Cette version ne sait pas encore le transmettre."
-          }
-        }
-      }
-    },
-    "Le serveur local garde le transcript sur ce Mac. Un agent ACP (Claude Code, Codex…) rédige avec votre propre contexte. Avec Mistral, OpenAI, Anthropic ou Google Gemini, le transcript est envoyé au fournisseur à chaque synthèse, une fois sa clé API enregistrée.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A local server keeps the transcript on this Mac. An ACP agent (Claude Code, Codex…) writes with your own context. With Mistral, OpenAI, Anthropic or Google Gemini, the transcript is sent to the provider for each summary, once its API key is saved."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le serveur local garde le transcript sur ce Mac. Un agent ACP (Claude Code, Codex…) rédige avec votre propre contexte. Avec Mistral, OpenAI, Anthropic ou Google Gemini, le transcript est envoyé au fournisseur à chaque synthèse, une fois sa clé API enregistrée."
+            "value": "Le son de l’appel arrive"
           }
         }
       }
@@ -6289,22 +6193,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Le transcript a changé depuis cette synthèse."
-          }
-        }
-      }
-    },
-    "Le transcript sera envoyé à %@. Vos notes restent sur ce Mac.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The transcript will be sent to %@. Your notes stay on this Mac."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le transcript sera envoyé à %@. Vos notes restent sur ce Mac."
           }
         }
       }
@@ -6405,6 +6293,22 @@
         }
       }
     },
+    "Les autres participants": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The other participants"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les autres participants"
+          }
+        }
+      }
+    },
     "Les dernières modifications ne sont pas enregistrées : %@": {
       "localizations": {
         "en": {
@@ -6481,6 +6385,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Les exemples ne peuvent pas reprendre l’enregistrement."
+          }
+        }
+      }
+    },
+    "Les flèches parcourent la liste.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrow keys move through the list."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les flèches parcourent la liste."
           }
         }
       }
@@ -6625,38 +6545,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lire à partir de ce passage"
-          }
-        }
-      }
-    },
-    "Liste des modèles indisponible : %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Model list unavailable: %@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Liste des modèles indisponible : %@"
-          }
-        }
-      }
-    },
-    "Liste des modèles proposés par %@ pour votre clé. Vous pouvez aussi saisir un identifiant. Le contexte des modèles hébergés est bien plus grand que celui d’un serveur local : une session d’une heure tient en quelques requêtes.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Models offered by %@ for your key. You can also type an identifier. Hosted models have a much larger context than a local server: an hour-long session fits in a few requests."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Liste des modèles proposés par %@ pour votre clé. Vous pouvez aussi saisir un identifiant. Le contexte des modèles hébergés est bien plus grand que celui d’un serveur local : une session d’une heure tient en quelques requêtes."
           }
         }
       }
@@ -6965,22 +6853,6 @@
         }
       }
     },
-    "MCP reste en lecture seule par défaut. Les écritures exigent aussi --allow-write au lancement du serveur.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MCP is read-only by default. Writes also require --allow-write when the server starts."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MCP reste en lecture seule par défaut. Les écritures exigent aussi --allow-write au lancement du serveur."
-          }
-        }
-      }
-    },
     "Markdown…": {
       "localizations": {
         "en": {
@@ -7009,6 +6881,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Masquer le détail de %@"
+          }
+        }
+      }
+    },
+    "Masquée": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hidden"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masquée"
           }
         }
       }
@@ -7237,54 +7125,6 @@
         }
       }
     },
-    "Modèle": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Model"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modèle"
-          }
-        }
-      }
-    },
-    "Modèle chargé": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Loaded model"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modèle chargé"
-          }
-        }
-      }
-    },
-    "Modèles %@ : %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ models: %2$@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modèles %@ : %@"
-          }
-        }
-      }
-    },
     "Modèles de voix · Community-1": {
       "localizations": {
         "en": {
@@ -7297,38 +7137,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Modèles de voix · Community-1"
-          }
-        }
-      }
-    },
-    "Modèles disponibles": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Available models"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modèles disponibles"
-          }
-        }
-      }
-    },
-    "Modèles disponibles chez %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Models available from %@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modèles disponibles chez %@"
           }
         }
       }
@@ -7413,134 +7221,6 @@
         }
       }
     },
-    "Mémoriser": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Remember"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mémoriser"
-          }
-        }
-      }
-    },
-    "Mémoriser : 20 s de parole minimum": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Remember: 20 s of speech minimum"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mémoriser : 20 s de parole minimum"
-          }
-        }
-      }
-    },
-    "Mémoriser : exclue de la reconnaissance": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Remember: excluded from recognition"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mémoriser : exclue de la reconnaissance"
-          }
-        }
-      }
-    },
-    "Mémoriser ajoute une empreinte de cette voix (20 secondes minimum) au trousseau de ce Mac. Faites-le seulement avec l’accord de la personne ; l’apport se retire dans Réglages › Audio et voix.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Remembering adds a voiceprint of this voice (20 seconds minimum) to this Mac’s Keychain. Only do it with the person’s consent; it can be removed in Settings › Audio & Voice."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mémoriser ajoute une empreinte de cette voix (20 secondes minimum) au trousseau de ce Mac. Faites-le seulement avec l’accord de la personne ; l’apport se retire dans Réglages › Audio et voix."
-          }
-        }
-      }
-    },
-    "Mémoriser cette voix ?": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Remember this voice?"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mémoriser cette voix ?"
-          }
-        }
-      }
-    },
-    "Mémoriser cette voix…": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Remember This Voice…"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mémoriser cette voix…"
-          }
-        }
-      }
-    },
-    "Mémoriser la voix de %@ ?": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Remember %@’s voice?"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mémoriser la voix de %@ ?"
-          }
-        }
-      }
-    },
-    "Même personne que": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Same Person As"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Même personne que"
-          }
-        }
-      }
-    },
     "Nom": {
       "localizations": {
         "en": {
@@ -7557,18 +7237,18 @@
         }
       }
     },
-    "Nom de la personne": {
+    "Nomme la voix et la retient pour reconnaître la personne dans les prochaines sessions.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Person’s name"
+            "value": "Names the voice and remembers it to recognize the person in future sessions."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nom de la personne"
+            "value": "Nomme la voix et la retient pour reconnaître la personne dans les prochaines sessions."
           }
         }
       }
@@ -7589,66 +7269,18 @@
         }
       }
     },
-    "Nommer cette voix": {
+    "Nommer sans retenir sa voix": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Name This Voice"
+            "value": "Name without remembering the voice"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nommer cette voix"
-          }
-        }
-      }
-    },
-    "Nommer et mémoriser": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Name and Remember"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nommer et mémoriser"
-          }
-        }
-      }
-    },
-    "Nommer et mémoriser…": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Name and Remember…"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nommer et mémoriser…"
-          }
-        }
-      }
-    },
-    "Nommer seulement": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Name Only"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nommer seulement"
+            "value": "Nommer sans retenir sa voix"
           }
         }
       }
@@ -7813,6 +7445,22 @@
         }
       }
     },
+    "Nouvelle personne « %@ »": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New person “%@”"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouvelle personne « %@ »"
+          }
+        }
+      }
+    },
     "Nouvelle session": {
       "localizations": {
         "en": {
@@ -7857,22 +7505,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ordre des pistes inattendu : canaux de départ %@, le micro (1) doit précéder l’audio système (%u ou plus). Aucun enregistrement n’a démarré."
-          }
-        }
-      }
-    },
-    "Organisation des thèmes": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Organizing topics"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Organisation des thèmes"
           }
         }
       }
@@ -8101,6 +7733,22 @@
         }
       }
     },
+    "Pastille d’enregistrement": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recording pill"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pastille d’enregistrement"
+          }
+        }
+      }
+    },
     "Pause": {
       "localizations": {
         "en": {
@@ -8129,6 +7777,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pendant la conversation"
+          }
+        }
+      }
+    },
+    "Pendant un enregistrement": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "While recording"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pendant un enregistrement"
           }
         }
       }
@@ -8202,7 +7866,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Known People"
+            "value": "Known people"
           }
         },
         "fr": {
@@ -8229,18 +7893,18 @@
         }
       }
     },
-    "Peut réduire le temps de génération. À activer si le modèle ne renvoie pas de synthèse avec les sorties structurées. Le serveur doit accepter cette option.": {
+    "Placez How Was Your Day dans le dossier Applications pour lui donner accès.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "May reduce generation time. Turn on if the model returns no summary with structured outputs. The server must support this option."
+            "value": "Move How Was Your Day to the Applications folder to give access."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Peut réduire le temps de génération. À activer si le modèle ne renvoie pas de synthèse avec les sorties structurées. Le serveur doit accepter cette option."
+            "value": "Placez How Was Your Day dans le dossier Applications pour lui donner accès."
           }
         }
       }
@@ -8289,6 +7953,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Position de lecture"
+          }
+        }
+      }
+    },
+    "Pour retirer l’accès : Réglages › Extensions de Claude Desktop.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To remove access: Claude Desktop Settings › Extensions."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour retirer l’accès : Réglages › Extensions de Claude Desktop."
           }
         }
       }
@@ -8485,6 +8165,22 @@
         }
       }
     },
+    "Publication": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Publishing"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Publication"
+          }
+        }
+      }
+    },
     "Quand une autre app garde le micro ouvert plus de 8 secondes (visio, appel), HWYD propose par une notification d’enregistrer. Rien n’est enregistré sans votre réponse. HWYD regarde seulement quelles apps utilisent le micro : il ne l’ouvre pas et n’écoute rien.": {
       "localizations": {
         "en": {
@@ -8513,6 +8209,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Qui a dit quoi"
+          }
+        }
+      }
+    },
+    "Qui parle ici ?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Who is speaking?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qui parle ici ?"
           }
         }
       }
@@ -8677,6 +8389,22 @@
         }
       }
     },
+    "Rechercher ou saisir un nom": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search or type a name"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechercher ou saisir un nom"
+          }
+        }
+      }
+    },
     "Rechercher une session, une phrase…": {
       "localizations": {
         "en": {
@@ -8725,18 +8453,50 @@
         }
       }
     },
-    "Regroupements": {
+    "Regroupe aussi %@": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Merges"
+            "value": "Also includes %@"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Regroupements"
+            "value": "Regroupe aussi %@"
+          }
+        }
+      }
+    },
+    "Regroupe aussi %@, automatiquement": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Also includes %@, automatically"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regroupe aussi %@, automatiquement"
+          }
+        }
+      }
+    },
+    "Regrouper avec %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Group with %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regrouper avec %@"
           }
         }
       }
@@ -9013,18 +8773,18 @@
         }
       }
     },
-    "Retrouvez vos fichiers et contrôlez l’accès de vos outils.": {
+    "Retrouvez vos fichiers et publiez vos sessions.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Find your files and control what your tools can access."
+            "value": "Find your files and publish your sessions."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Retrouvez vos fichiers et contrôlez l’accès de vos outils."
+            "value": "Retrouvez vos fichiers et publiez vos sessions."
           }
         }
       }
@@ -9093,6 +8853,38 @@
         }
       }
     },
+    "Rouvrir": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open again"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rouvrir"
+          }
+        }
+      }
+    },
+    "Réactivez How Was Your Day dans Réglages › Extensions de Claude Desktop.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn How Was Your Day back on in Claude Desktop Settings › Extensions."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réactivez How Was Your Day dans Réglages › Extensions de Claude Desktop."
+          }
+        }
+      }
+    },
     "Récentes": {
       "localizations": {
         "en": {
@@ -9105,22 +8897,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Récentes"
-          }
-        }
-      }
-    },
-    "Rédaction du thème %lld/%lld": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Writing topic %1$lld/%2$lld"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rédaction du thème %lld/%lld"
           }
         }
       }
@@ -9189,18 +8965,18 @@
         }
       }
     },
-    "Réglages du modèle": {
+    "Réglages de l’agent": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Model Settings"
+            "value": "Agent Settings"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Réglages du modèle"
+            "value": "Réglages de l’agent"
           }
         }
       }
@@ -9269,6 +9045,22 @@
         }
       }
     },
+    "Réparer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repair"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réparer"
+          }
+        }
+      }
+    },
     "Résumé": {
       "localizations": {
         "en": {
@@ -9285,22 +9077,6 @@
         }
       }
     },
-    "Résumé et points essentiels": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Overview and key points"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Résumé et points essentiels"
-          }
-        }
-      }
-    },
     "Rétablir": {
       "localizations": {
         "en": {
@@ -9313,22 +9089,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rétablir"
-          }
-        }
-      }
-    },
-    "Rétablir cette voix": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Restore This Voice"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rétablir cette voix"
           }
         }
       }
@@ -9381,18 +9141,18 @@
         }
       }
     },
-    "Saisir un nom…": {
+    "Saisissez le nom de la personne": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enter a Name…"
+            "value": "Type the person’s name"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Saisir un nom…"
+            "value": "Saisissez le nom de la personne"
           }
         }
       }
@@ -9681,22 +9441,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sources : %@"
-          }
-        }
-      }
-    },
-    "Stockée dans le trousseau de ce Mac, jamais dans les réglages, les exports ou la base. Les requêtes sont facturées sur votre compte %@.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stored in this Mac’s Keychain, never in settings, exports or the database. Requests are billed to your %@ account."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockée dans le trousseau de ce Mac, jamais dans les réglages, les exports ou la base. Les requêtes sont facturées sur votre compte %@."
           }
         }
       }
@@ -10037,38 +9781,6 @@
         }
       }
     },
-    "Séparer %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Separate %@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Séparer %@"
-          }
-        }
-      }
-    },
-    "Séparer %@ (regroupée automatiquement)": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Separate %@ (merged automatically)"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Séparer %@ (regroupée automatiquement)"
-          }
-        }
-      }
-    },
     "Séparer les voix après transcription": {
       "localizations": {
         "en": {
@@ -10097,6 +9809,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Terminer"
+          }
+        }
+      }
+    },
+    "Terminer ?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminer ?"
           }
         }
       }
@@ -10289,6 +10017,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Toutes ses empreintes sont supprimées. Le nom reste dans vos sessions ; sa voix pourra être mémorisée à nouveau."
+          }
+        }
+      }
+    },
+    "Toutes vos sessions %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All your %@ sessions."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toutes vos sessions %@."
           }
         }
       }
@@ -10533,22 +10277,6 @@
         }
       }
     },
-    "Trousseau inaccessible (%d).": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Keychain unavailable (%d)."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trousseau inaccessible (%d)."
-          }
-        }
-      }
-    },
     "Trousseau indisponible (%d). Aucune empreinte exportée.": {
       "localizations": {
         "en": {
@@ -10641,22 +10369,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Un changement de micro est déjà en cours."
-          }
-        }
-      }
-    },
-    "Un passage ou une étape dépasse le budget de traitement borné. La synthèse n’a pas été enregistrée. Un contexte serveur plus grand ne supprime pas cette limite.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A passage or step exceeds the bounded processing budget. The summary was not saved. A larger server context does not remove this limit."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un passage ou une étape dépasse le budget de traitement borné. La synthèse n’a pas été enregistrée. Un contexte serveur plus grand ne supprime pas cette limite."
           }
         }
       }
@@ -10821,22 +10533,6 @@
         }
       }
     },
-    "Une empreinte de cette voix est ajoutée au trousseau de ce Mac pour la reconnaître dans les prochaines sessions. Faites-le seulement avec l’accord de la personne. Vous pourrez retirer cet apport dans Réglages › Audio et voix.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A voiceprint of this voice is added to this Mac’s Keychain to recognize it in future sessions. Only do this with the person’s consent. You can remove it later in Settings › Audio & Voice."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Une empreinte de cette voix est ajoutée au trousseau de ce Mac pour la reconnaître dans les prochaines sessions. Faites-le seulement avec l’accord de la personne. Vous pourrez retirer cet apport dans Réglages › Audio et voix."
-          }
-        }
-      }
-    },
     "Une installation de modèle est en cours.": {
       "localizations": {
         "en": {
@@ -10865,6 +10561,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Une modification d’empreinte vocale est en cours."
+          }
+        }
+      }
+    },
+    "Une petite fenêtre reste au-dessus des autres applications, y compris en plein écran : durée, niveaux du micro et du son système, pause, reprise et fin de session. Déplacez-la par sa poignée ou ses bords, d’un écran à l’autre ; un clic sur la durée ouvre les notes.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A small window stays above other apps, including full screen: duration, microphone and system sound levels, pause, resume and end of session. Move it by its handle or its edges, from one screen to another; a click on the duration opens the notes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une petite fenêtre reste au-dessus des autres applications, y compris en plein écran : durée, niveaux du micro et du son système, pause, reprise et fin de session. Déplacez-la par sa poignée ou ses bords, d’un écran à l’autre ; un clic sur la durée ouvre les notes."
           }
         }
       }
@@ -10933,18 +10645,18 @@
         }
       }
     },
-    "Une synthèse se lance depuis la session, ou seule quand la session est prête si la génération automatique est activée. Les étapes validées sont conservées pour reprendre après une interruption.": {
+    "Une synthèse se lance depuis la session, ou seule quand la session est prête si la génération automatique est activée. Elle est rédigée par l’agent choisi ci-dessous.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A summary starts from the session, or on its own once the session is ready if automatic generation is on. Completed steps are kept so it can resume after an interruption."
+            "value": "A summary starts from the session, or on its own once the session is ready if automatic generation is on. It is written by the agent chosen below."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Une synthèse se lance depuis la session, ou seule quand la session est prête si la génération automatique est activée. Les étapes validées sont conservées pour reprendre après une interruption."
+            "value": "Une synthèse se lance depuis la session, ou seule quand la session est prête si la génération automatique est activée. Elle est rédigée par l’agent choisi ci-dessous."
           }
         }
       }
@@ -11025,6 +10737,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Version %@"
+          }
+        }
+      }
+    },
+    "Verticale": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vertical"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verticale"
           }
         }
       }
@@ -11301,6 +11029,22 @@
         }
       }
     },
+    "Vos agents retrouvent vos sessions quand vous leur posez une question.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your agents find your sessions when you ask them a question."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos agents retrouvent vos sessions quand vous leur posez une question."
+          }
+        }
+      }
+    },
     "Vos notes": {
       "localizations": {
         "en": {
@@ -11381,6 +11125,22 @@
         }
       }
     },
+    "Vos sessions, depuis vos agents": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your sessions, from your agents"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos sessions, depuis vos agents"
+          }
+        }
+      }
+    },
     "Votre agent ACP rédigera la synthèse à partir de vos notes, de leurs images, du transcript et de son propre contexte.": {
       "localizations": {
         "en": {
@@ -11429,6 +11189,54 @@
         }
       }
     },
+    "Votre micro": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your microphone"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre micro"
+          }
+        }
+      }
+    },
+    "Votre micro capte du son": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your microphone picks up sound"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre micro capte du son"
+          }
+        }
+      }
+    },
+    "Votre micro est silencieux": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your microphone is silent"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre micro est silencieux"
+          }
+        }
+      }
+    },
     "Votre note…": {
       "localizations": {
         "en": {
@@ -11473,38 +11281,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vous avez fini ?"
-          }
-        }
-      }
-    },
-    "Vérification des engagements": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Checking commitments"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vérification des engagements"
-          }
-        }
-      }
-    },
-    "Vérification des engagements, nouvel essai": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Checking commitments, retrying"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vérification des engagements, nouvel essai"
           }
         }
       }
@@ -11606,6 +11382,23 @@
         }
       }
     },
+    "conversation.record": {
+      "comment": "Records the conversation another app holds",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Record"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrer"
+          }
+        }
+      }
+    },
     "décision": {
       "localizations": {
         "en": {
@@ -11634,22 +11427,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "décisions"
-          }
-        }
-      }
-    },
-    "http://127.0.0.1:1234/v1": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "http://127.0.0.1:1234/v1"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "http://127.0.0.1:1234/v1"
           }
         }
       }
@@ -11762,6 +11539,39 @@
           "stringUnit": {
             "state": "translated",
             "value": "notes de contexte"
+          }
+        }
+      }
+    },
+    "overlay.end.armed": {
+      "comment": "Armed End button of the recording pill: a second click ends the session",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminer"
+          }
+        }
+      }
+    },
+    "proposée": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "suggested"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "proposée"
           }
         }
       }
@@ -11974,22 +11784,6 @@
         }
       }
     },
-    "À chaque synthèse, le titre, le transcript et les noms des voix sont envoyés à %@, dont les conditions de traitement et de conservation s’appliquent. Les notes, l’audio et les empreintes vocales restent sur ce Mac.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "For each summary, the title, the transcript and the voice names are sent to %@, whose processing and retention terms apply. Notes, audio and voiceprints stay on this Mac."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "À chaque synthèse, le titre, le transcript et les noms des voix sont envoyés à %@, dont les conditions de traitement et de conservation s’appliquent. Les notes, l’audio et les empreintes vocales restent sur ce Mac."
-          }
-        }
-      }
-    },
     "À l’arrêt, le transcript sera refait à partir de toute la session : ses corrections (texte, noms des voix, regroupements, voix ignorées) seront perdues. Les voix mémorisées seront de nouveau proposées. Une synthèse existante est conservée et signalée comme antérieure au nouveau transcript.": {
       "localizations": {
         "en": {
@@ -12118,6 +11912,22 @@
         }
       }
     },
+    "Écho, bruit, musique : ses passages sont masqués du transcript. Rétablissable depuis sa tuile.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Echo, noise, music: its passages are hidden from the transcript. Restore it from its tile."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écho, bruit, musique : ses passages sont masqués du transcript. Rétablissable depuis sa tuile."
+          }
+        }
+      }
+    },
     "Écoute uniquement les passages qui seraient séparés de cette voix.": {
       "localizations": {
         "en": {
@@ -12162,6 +11972,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Écouter ces passages"
+          }
+        }
+      }
+    },
+    "Écouter le consentement (%@–%@).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play the consent excerpt (%1$@–%2$@)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écouter le consentement (%@–%@)."
+          }
+        }
+      }
+    },
+    "Écouter les passages de cette voix": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listen to this voice’s passages"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écouter les passages de cette voix"
           }
         }
       }

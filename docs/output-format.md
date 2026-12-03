@@ -95,7 +95,7 @@ exported_at: "2026-10-23T08:31:00Z"
 |---|---|
 | `revision` | Révision globale strictement croissante de la session ; peut augmenter sans changement du transcript |
 | `status` | `capturing`, `processing`, `complete`, `partial`, `failed` ; `partial` si lacunes ou traitement incomplet |
-| `participants` | Identités humainement confirmées et non opposées seulement ; aucune identité proposée |
+| `participants` | Identités humainement confirmées seulement ; aucune identité proposée. Une opposition à la reconnaissance ne retire pas une personne des sessions où elle a été nommée |
 | `calendar.participants` | Invités du calendrier, pas preuve de présence ; séparés des personnes identifiées |
 | `calendar` | Objet ci-dessus ou null ; `response` accepted/declined/tentative/pending/unknown |
 | `app` | meet/gather/slack-huddle/in-person/unknown ; signal de contexte, pas attribution de chaque son |
@@ -148,7 +148,7 @@ Les champs racine du frontmatter sont repris avec les mêmes types. `type` vaut 
 | `speakers[].ignored` | bool | `true` si l'utilisateur a ignoré cette voix (écho des enceintes, bruit), ou si le traitement des voix l'a jugée écho probable (`automatic: echo`). Ses segments restent dans le JSON avec le flag `speaker_ignored`, mais sont absents du Markdown, de la recherche et de la synthèse |
 | `speakers[].automatic` | enum, optionnel | `echo` ou `minor` : décision du traitement des voix après diarisation, tant que l'utilisateur ne l'a pas défaite. Clé absente sinon. `echo` va avec `ignored: true` ; une voix `minor` garde ses segments, sous le libellé « Autre voix », et ne figure pas dans `participants` |
 | `speakers[].identity` | object | `{status, person_id, persistent_speaker_id, name, alias, proposed_person_id, scores}` |
-| `identity.status` | enum | anonymous/proposed/confirmed/opposed |
+| `identity.status` | enum | anonymous/proposed/confirmed |
 | `identity.person_id`, `name`, `alias` | string ou null | Non null seulement pour identité confirmée ; alias peut rester null |
 | `identity.persistent_speaker_id` | string ou null | `speaker-<uuid>` uniquement pour sujet consenti persistant ; pas pour opposant |
 | `identity.proposed_person_id` | UUID ou null | Candidat non confirmé ; son nom peut être obtenu via get_participants si la politique l'autorise |
@@ -250,6 +250,6 @@ Le même format s'applique actuellement à tous les `session_kind`. Des modèles
 
 Le Markdown contient **Résumé**, ses points clés, **Décisions**, **Étapes suivantes**, puis **Détails** avec un sous-titre par thème. Les sections vides sont omises. La longueur dépend de la matière disponible. Les timestamps de l'interface sont calculés depuis les références aux segments, jamais inventés par le modèle. Cliquer positionne le lecteur ; survoler affiche le passage source. Le JSON conserve ces références.
 
-Les longues sessions sont traitées par fenêtres puis fusionnées deux à deux. Chaque fusion réutilise seulement les références déjà présentes. Les détails sont limités à 16 thèmes ; cette réduction peut perdre des nuances sur une très longue session. Les validations de structure et de références ne prouvent pas la fidélité sémantique. Une relecture reste nécessaire.
+The summary is written by the user's ACP agent in one run (see [summary-workflow.md](summary-workflow.md)); it accepts up to 32 topics and five references per item. Structure and reference checks do not prove semantic faithfulness. A review is still needed. Summaries written by the local or hosted pipelines of earlier versions keep their format and are read as before.
 
-Chaque fenêtre comporte une passe narrative et une passe dédiée aux décisions et engagements. Cette séparation évite de laisser les décisions uniquement dans les détails avec les petits modèles. Elle augmente le nombre d'appels au serveur local. `assignee_name` est contraint aux libellés connus et vérifié contre les passages cités ; cette vérification ne prouve pas à elle seule que la personne s'est engagée.
+`assignee_name` est contraint aux libellés connus et vérifié contre les passages cités ; cette vérification ne prouve pas à elle seule que la personne s'est engagée.

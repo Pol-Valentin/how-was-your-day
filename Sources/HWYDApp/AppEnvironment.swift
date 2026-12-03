@@ -62,7 +62,22 @@ struct CaptureSource {
     /// shows the configured summarizer.
     static func examples(_ recordings: [Recording] = DemoContent.recordings(), over preferences: SettingsStore, capture: CaptureSource = .simulated(),
                          summarizer: @escaping @MainActor (SummaryConfiguration) -> any Summarizer) -> Workspace {
-        Workspace(library: SessionLibrary(volatile: recordings), store: nil, audio: nil, capture: capture,
+        var sessions = recordings
+        var audio: DataDirectoryAudio?
+        #if DEBUG
+        if let path = ProcessInfo.processInfo.environment["HWYD_DEV_CONSENT_AUDIO"] {
+            let locator = DataDirectoryAudio(directory: URL(fileURLWithPath: path, isDirectory: true))
+            let example = DemoContent.recordingConsentExample()
+            if example.audioChunks.allSatisfy({ chunk in
+                guard let url = try? locator.url(for: chunk) else { return false }
+                return FileManager.default.fileExists(atPath: url.path)
+            }) {
+                sessions.append(example)
+                audio = locator
+            }
+        }
+        #endif
+        return Workspace(library: SessionLibrary(volatile: sessions), store: nil, audio: audio, capture: capture,
                   transcription: ExamplePipeline(), voiceMemory: ExamplePipeline(), speechModels: ExamplePipeline(),
                   summarizer: { RefusingSummarizer(showing: summarizer($0)) },
                   settings: VolatileSettings(over: preferences), isExamples: true)
@@ -85,10 +100,13 @@ struct CaptureSource {
     var agentDiscovery: any AgentDiscovery = FixedAgentDiscovery()
     /// Which other applications use the microphone. Core Audio's processes only for the installed app.
     var audioActivity: any AudioActivity = FixedAudioActivity()
-    /// Summary API keys. The keychain only for the installed app; every other environment gets
-    /// one in memory, so no preview, example or check can reach the user's keychain.
+    /// The agents HWYD can give read access to its sessions. Fixed states unless the installed app.
+    var agentAccess: [any AgentAccess] = [FixedAgentAccess(id: "claude-desktop", name: "Claude Desktop", state: .available, confirmsInAgent: true, describe: ClaudeDesktopAccess.describe)]
+    /// Where earlier versions kept the hosted summary providers' API keys, deleted once on upgrade.
+    /// The keychain only for the installed app; every other environment gets one in memory, so no
+    /// preview, example or check can reach the user's keychain.
     var secrets: any SecretVault = InMemorySecretVault()
-    /// The installed app: preferences, network checks of summary keys, calendar. Off for previews and checks.
+    /// The installed app: preferences, calendar. Off for previews and checks.
     var usesSystem = false
     var appliesAppearance = false
     /// How long a ready session stays unchanged before its automatic summary is requested.
@@ -112,11 +130,23 @@ struct CaptureSource {
     func examples() -> Workspace { Workspace.examples(exampleRecordings(), over: preferences, capture: exampleCapture, summarizer: user.summarizer) }
 
     static var applicationSupport: URL {
-        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("HWYD")
+        #if DEBUG
+        // A development build can run on its own data, so its migrations never reach the installed
+        // app's store (CONTRIBUTING.md § Try a development build).
+        if let directory = ProcessInfo.processInfo.environment["HWYD_DEV_DATA_DIRECTORY"], directory.hasPrefix("/") {
+            return URL(fileURLWithPath: directory, isDirectory: true)
+        }
+        #endif
+        return FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("HWYD")
     }
 
     /// The process's model. Synthetic modes get a preview: their checks build their own models.
     static func launch(_ mode: LaunchMode) -> AppEnvironment {
+        #if DEBUG
+        if mode == .app(examples: true), ProcessInfo.processInfo.environment["HWYD_DEV_CONSENT_AUDIO"] != nil {
+            return preview()
+        }
+        #endif
         if case .app(let examples) = mode { return installed(examples: examples) }
         return preview()
     }
@@ -125,7 +155,7 @@ struct CaptureSource {
     /// user can leave them for their own sessions.
     static func installed(examples: Bool) -> AppEnvironment {
         let directory = applicationSupport, preferences = UserDefaultsSettings(), helpers = HelperLocator.app, secrets = KeychainVault()
-        let summarizer = summarizers(directory: directory, helpers: helpers, secrets: secrets)
+        let summarizer = summarizers(directory: directory, helpers: helpers)
         var user = Workspace(library: SessionLibrary(volatile: []), store: nil, audio: nil, capture: .unavailable(WorkRefusal.storeUnavailable.localizedDescription),
                              transcription: HelperTranscriptionService(helpers: helpers, store: directory),
                              voiceMemory: HelperVoiceMemory(helpers: helpers, store: directory),
@@ -139,7 +169,36 @@ struct CaptureSource {
             user.capture = .coreAudio(store.audio, microphones: CoreAudioMicrophones())
         } catch { startupError = String(localized: "Impossible d’ouvrir les données locales : \(error.localizedDescription)") }
         return AppEnvironment(dataDirectory: directory, preferences: preferences, helpers: helpers, agentDiscovery: LoginShellAgentDiscovery(),
-                              audioActivity: CoreAudioActivity(), secrets: secrets, usesSystem: true, appliesAppearance: true, user: user, startsWithExamples: examples, startupError: startupError)
+                              audioActivity: CoreAudioActivity(), agentAccess: agentAccess(helpers: helpers), secrets: secrets, usesSystem: true, appliesAppearance: true, user: user, startsWithExamples: examples, startupError: startupError)
+    }
+
+    /// Claude Desktop, then the command line agents, configured to run the app's `hwyd-mcp`.
+    static func agentAccess(helpers: HelperLocator) -> [any AgentAccess] {
+        var helper = helpers.mcp
+        #if DEBUG
+        if ProcessInfo.processInfo.environment["HWYD_DEV_AGENT_ACCESS_AS_INSTALLED"] == "1" {
+            helper = ClaudeDesktopAccess.installedApp.appendingPathComponent("Contents/Helpers/hwyd-mcp")
+        }
+        #endif
+        let commands = LoginShellCommands()
+        return [claudeDesktop()] + CLIAgentAccess.Agent.all.map { CLIAgentAccess($0, commands: commands, helper: helper) }
+    }
+
+    /// Claude Desktop on this Mac, given access through the extension inside the running app.
+    static func claudeDesktop() -> ClaudeDesktopAccess {
+        let identifier = "com.anthropic.claudefordesktop"
+        let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("Claude", isDirectory: true)
+        var appBundle = Bundle.main.bundleURL
+        #if DEBUG
+        // A development build gives access as if it were installed: the extension it opens runs
+        // the hwyd-mcp of the app in /Applications, which must be there.
+        if ProcessInfo.processInfo.environment["HWYD_DEV_AGENT_ACCESS_AS_INSTALLED"] == "1" { appBundle = ClaudeDesktopAccess.installedApp }
+        #endif
+        return ClaudeDesktopAccess(support: support, desktopInstalled: { NSWorkspace.shared.urlForApplication(withBundleIdentifier: identifier) != nil },
+                                   appBundle: appBundle, bundle: Bundle.main.bundleURL.appendingPathComponent("Contents/Resources/hwyd.mcpb")) { bundle in
+            guard let desktop = NSWorkspace.shared.urlForApplication(withBundleIdentifier: identifier) else { throw AgentAccessFailure(String(localized: "Claude Desktop est introuvable.")) }
+            NSWorkspace.shared.open([bundle], withApplicationAt: desktop, configuration: NSWorkspace.OpenConfiguration())
+        }
     }
 
     /// Volatile sessions for previews and snapshots: the examples (default), or `recordings` shown
@@ -148,7 +207,7 @@ struct CaptureSource {
                         capture: CaptureSource = .simulated(), coordinator: WorkCoordinator = WorkCoordinator(),
                         clock: @escaping @MainActor () -> TimeInterval = { ProcessInfo.processInfo.systemUptime }) -> AppEnvironment {
         let secrets = InMemorySecretVault()
-        let summarizer = summarizers(directory: applicationSupport, helpers: .app, secrets: secrets)
+        let summarizer = summarizers(directory: applicationSupport, helpers: .app)
         let user = Workspace(library: SessionLibrary(volatile: recordings ?? []), store: nil, audio: nil, capture: capture,
                              transcription: ExamplePipeline(), voiceMemory: ExamplePipeline(), speechModels: ExamplePipeline(),
                              summarizer: summarizer, settings: preferences)
@@ -178,7 +237,7 @@ struct CaptureSource {
                              transcription: transcription ?? HelperTranscriptionService(helpers: helpers, store: directory),
                              voiceMemory: voiceMemory ?? HelperVoiceMemory(helpers: helpers, store: directory),
                              speechModels: speechModels ?? HelperSpeechModelCatalog(helpers: helpers, store: directory),
-                             summarizer: summarizer ?? summarizers(directory: directory, helpers: helpers, secrets: secrets),
+                             summarizer: summarizer ?? summarizers(directory: directory, helpers: helpers),
                              settings: preferences)
         return AppEnvironment(dataDirectory: directory, preferences: preferences, helpers: helpers, notifier: notifier,
                               coordinator: coordinator, secrets: secrets, automaticSummaryDelay: automaticSummaryDelay, user: user)
@@ -190,11 +249,10 @@ struct CaptureSource {
         SessionLibrary(repository: store, exportTarget: { try await store.exportDirectory().map { FolderExportPublisher(directory: $0, noteImages: store.directory) } }, sweepsFiles: sweepsFiles)
     }
 
-    /// Summarizers for the settings of the moment, reading keys from the environment's vault.
-    private static func summarizers(directory: URL, helpers: HelperLocator, secrets: any SecretVault) -> @MainActor (SummaryConfiguration) -> any Summarizer {
-        let keys = SummaryKeys(vault: secrets)
+    /// Summarizers for the settings of the moment.
+    private static func summarizers(directory: URL, helpers: HelperLocator) -> @MainActor (SummaryConfiguration) -> any Summarizer {
         let environment = SummarizerEnvironment(dataDirectory: directory, mcpExecutable: helpers.mcp,
-                                                agentShellPath: { await UserShellPath.shared.value() }) { try keys.key(for: $0) }
+                                                agentShellPath: { await UserShellPath.shared.value() })
         return { SummarizerFactory.make($0, environment: environment) }
     }
 }

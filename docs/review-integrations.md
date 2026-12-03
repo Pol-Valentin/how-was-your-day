@@ -13,7 +13,7 @@ Les identifiants sont fixes : `dev.lepee.hwyd`, `dev.lepee.hwyd.pipeline`, `dev.
 | Chantier | Parcours | Résultat |
 |---|---|---|
 | Synthèse | Réglages → Synthèse locale. Activer, saisir endpoint `/v1` et identifiant exact du modèle. Ouvrir une session → Synthèse → Générer | Brouillon, modèle et version du prompt. Une correction pendant le calcul invalide le résultat |
-| Voix | Session → tuile de la voix → « Mémoriser cette voix… » (voix nommée, avec confirmation) ou « Nommer et mémoriser… » | Empreinte 256 dimensions dans le trousseau, canal déduit de la piste. Minimum 20 secondes. Aucun vecteur en SQLite ou dans les exports. La reconnaissance est relancée sur la session |
+| Voix | Session → bouton de la tuile → « Nommer » (le chevron propose « Nommer sans retenir sa voix ») | Empreinte 256 dimensions dans le trousseau, canal déduit de la piste. Minimum 20 secondes. Aucun vecteur en SQLite ou dans les exports. La reconnaissance est relancée sur la session |
 | Reconnaissance | Automatique après la transcription | Propositions à confirmer. Aucun renommage confirmé automatiquement |
 | Retrait | Réglages → Audio et voix → personne → Retirer (par session), Effacer l’empreinte, Effacer et opposer, Lever l’exclusion | Retrait de l’apport d’une session, effacement sans opposition, ou suppression de toutes les empreintes avec blocage des nouveaux enrôlements du même nom jusqu’à levée. Les noms historiques restent dans les transcripts |
 | Exports | Réglages → Agents et exports → Choisir le dossier de publication | Les révisions en attente sont publiées. Les sauvegardes suivantes republient automatiquement |
@@ -28,8 +28,7 @@ Une correction de nom seule ne crée aucune empreinte. Une case de consentement 
 {
   "mcpServers": {
     "hwyd": {
-      "command": "/Applications/How Was Your Day.app/Contents/Helpers/hwyd-mcp",
-      "args": ["--read-only"]
+      "command": "/Applications/How Was Your Day.app/Contents/Helpers/hwyd-mcp"
     }
   }
 }
@@ -37,9 +36,9 @@ Une correction de nom seule ne crée aucune empreinte. Une case de consentement 
 
 `--store /chemin/absolu` permet un store distinct. Le serveur n’initialise ni ne migre les données. Lancer d’abord l’app après mise à jour.
 
-Pour écrire, activer l’option dans les réglages et remplacer `--read-only` par `--allow-write`. Les deux autorisations sont nécessaires. La révocation est contrôlée dans chaque transaction. Relancer le serveur pour faire apparaître les outils d’écriture après activation.
+The server only reads: agents retrieve the context of past sessions, they never change a session, a note or a voice name. `--allow-write` and `--read-only` no longer exist and are refused at launch.
 
-Outils : `list_recordings`, `get_recording`, `search`, `get_participants`, `set_notes`, `rename_speaker`. Les schémas livrés sont dans `Sources/HWYDMCP/tools.json`. Les mutations exigent `expected_revision` et un `request_id` UUID unique. Une répétition identique rend le même reçu. Aucun enrôlement biométrique via MCP.
+Outils : `list_recordings`, `get_recording`, `search`, `get_participants`. Les schémas livrés sont dans `Sources/HWYDMCP/tools.json`. Aucun enrôlement biométrique via MCP.
 
 Les ressources suivent `hwyd://recording/<UUID>/transcript.md`, `summary.md` et `notes.md`. Taille maximale 1 Mio. Au-delà, utiliser `get_recording` paginé. Les curseurs sont authentifiés, expirent après 15 minutes et deviennent invalides si les données changent. Ils ne survivent pas au redémarrage du serveur.
 
@@ -55,7 +54,7 @@ Les ressources suivent `hwyd://recording/<UUID>/transcript.md`, `summary.md` et 
 | Exemplaires | Maximum 20 par personne et canal (micro, visio), avec leur session d’origine. Élimination de l’exemplaire le plus redondant. Ce n’est pas encore un k-médoïdes complet |
 | Inconnus persistants | Non implémentés. Les voix non enrôlées restent locales à la session |
 | Opposition | Efface les vecteurs et bloque les correspondances. Ne supprime pas les noms, textes ou fichiers audio historiques |
-| Store | Migrations `ui_v002_people` et `ui_v003_integrations`. FTS5, séquence, reçus idempotents et outbox. Les tables `ui_*` ne sont pas encore le schéma normalisé cible |
+| Store | Migrations `ui_v002_people` à `ui_v004_read_only_mcp`. FTS5, séquence et outbox ; `ui_v004_read_only_mcp` retire les reçus d’écriture MCP. Les tables `ui_*` ne sont pas encore le schéma normalisé cible |
 | Concurrence | Révision attendue contrôlée en transaction. L’app recharge les changements externes quand elle est inactive et sans édition locale. Un conflit conserve les éditions locales et affiche une erreur, sans fusion automatique |
 | Exports | Générations immuables et hashes. `index.jsonl` remplacé atomiquement en conservant l’ordre logique append-only. Fin de ligne incomplète réparée. Fichiers plats modifiés extérieurement préservés en `.conflict-*` |
 | Suppression | Tombstone dans le dossier de publication configuré, retrait des générations et fichiers plats. Copies ponctuelles externes non suivies. L’historique du journal conserve les anciennes métadonnées |
@@ -63,11 +62,14 @@ Les ressources suivent `hwyd://recording/<UUID>/transcript.md`, `summary.md` et 
 | Provenance | Synthèse complète. Provenance ASR/diarizer exportée à compléter. Aucun chemin de fichier audio privé exporté |
 | MCP | Stdio seulement, lectures chargées en mémoire. `current_revision` reste null dans les erreurs et les reçus d’export sont conservativement `pending` |
 
+### Recording consent in ACP summaries
+
+The restricted summary handoff accepts optional transcript references for a spoken recording agreement. HWYD verifies that the opening exchange covers the detected voices before showing the consent stamp. The stamp replays the original excerpt locally. The summary agent receives transcript text, and the references stay in the local session payload.
+
 ## Vérifications reproductibles
 
 ```sh
 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test --package-path Packages/HWYDCore
-python3 scripts/test-summary.py
 "build/How Was Your Day.app/Contents/MacOS/HWYD" --ui-test build/review-ui-test-new
 python3 scripts/test-mcp.py "build/How Was Your Day.app/Contents/Helpers/hwyd-mcp" build/review-ui-test-new
 "build/How Was Your Day.app/Contents/MacOS/HWYD" --snapshot build/review-screenshots-new

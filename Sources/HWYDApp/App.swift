@@ -37,6 +37,7 @@ import HWYDCore
 @MainActor final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var mainWindow: NSWindow?
     private var notepad: NSPanel?
+    private var recordingOverlay: RecordingOverlayPanel?
     func applicationDidFinishLaunching(_ notification: Notification) {
         func check(_ run: @escaping @MainActor () async throws -> Void) {
             Task {
@@ -59,6 +60,8 @@ import HWYDCore
                 FileHandle.standardOutput.write(Data("Synthetic split-clock capture: PASS\n".utf8))
                 try CoreAudioCapture.verifySyntheticSwitch(audio: DataDirectoryAudio(directory: directory))
                 FileHandle.standardOutput.write(Data("Synthetic microphone switch: combined, split and back, one timeline: PASS\n".utf8))
+                try CoreAudioCapture.verifySyntheticVoiceProcessing(audio: DataDirectoryAudio(directory: directory))
+                FileHandle.standardOutput.write(Data("Synthetic built-in microphone held by a call: rebuilt and raised, one timeline: PASS\n".utf8))
                 exit(0)
             } catch { FileHandle.standardError.write(Data("\(error)\n".utf8)); exit(1) }
         case .snapshot(let directory):
@@ -70,6 +73,7 @@ import HWYDCore
         let model = AppRoot.model
         model.showWindow = { [weak self] in self?.openWindow() }
         model.openNotepad = { [weak self] in self?.openNotepad() }
+        recordingOverlay = RecordingOverlayPanel(model: model)
         // Only the installed app on its own data takes the shortcut, follows the calendar and
         // checks for updates: a `--demo` instance must not take them from a real one running alongside.
         let ownsSystem = AppRoot.mode == .app(examples: false)
@@ -110,7 +114,14 @@ import HWYDCore
         }
         openWindow()
         // Loads the user's store; the examples have nothing to load.
-        Task { await model.load() }
+        Task {
+            await model.load()
+            #if DEBUG
+            if model.isDemoMode, let example = model.recordings.first(where: { $0.recordingConsentExcerpt != nil }) {
+                model.select(example)
+            }
+            #endif
+        }
     }
     func openWindow() {
         NSApp.setActivationPolicy(.regular)

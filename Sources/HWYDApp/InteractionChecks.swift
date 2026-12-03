@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import AVFoundation
 import HWYDCore
@@ -25,6 +26,39 @@ import HWYDCore
         let fallback = AppModel(environment: .preview(preferences: VolatileSettings(over: defaults)))
         guard fallback.appearancePreference == .system else { throw CaptureFailure(message: "Invalid preference must follow system") }
         print("Appearance persistence, system fallback and demo/test isolation: PASS")
+    }
+    private static func checkRecordingOverlay(directory: URL) async throws {
+        let preferences = InMemorySettings()
+        let saved = AppModel(environment: try .synthetic(directory: directory, preferences: preferences))
+        guard saved.recordingOverlay == .hidden else { throw CaptureFailure(message: "The recording overlay must start hidden") }
+        saved.recordingOverlay = .vertical
+        let reopened = AppModel(environment: try .synthetic(directory: directory, preferences: preferences))
+        guard reopened.recordingOverlay == .vertical else { throw CaptureFailure(message: "The overlay setting did not survive reopening") }
+        let model = AppModel(environment: .preview(capture: .simulated { SimulatedCapture(animatesLevels: false) }))
+        var shown: [Bool] = []
+        let watch = model.showsRecordingOverlay.sink { shown.append($0) }
+        defer { watch.cancel() }
+        model.startCapture()
+        try await waitUntil("Overlay check: no capture") { model.activeCaptureID != nil }
+        guard shown == [false] else { throw CaptureFailure(message: "The overlay showed while turned off: \(shown)") }
+        model.recordingOverlay = .horizontal
+        guard shown == [false, true] else { throw CaptureFailure(message: "The overlay did not show once turned on: \(shown)") }
+        await model.stopCapture(reveal: false).value
+        try await waitUntil("Overlay check: capture did not stop") { model.activeCaptureID == nil }
+        guard shown == [false, true, false] else { throw CaptureFailure(message: "The overlay did not hide after the capture: \(shown)") }
+        print("Recording overlay: hidden by default, shown only during a capture once a layout is picked, kept across launches: PASS")
+        // Ending from the pill takes two presses within the window; the check moves the clock itself.
+        let clock = ManualClock(), end = EndConfirmation(clock: clock)
+        guard !end.press(), end.armed else { throw CaptureFailure(message: "A first press on End must only arm it") }
+        guard end.press(), !end.armed else { throw CaptureFailure(message: "A second press within the window must end the session") }
+        guard !end.press() else { throw CaptureFailure(message: "End must arm again after a confirmation") }
+        clock.advance(by: EndConfirmation.window - .milliseconds(1))
+        guard end.armed else { throw CaptureFailure(message: "End disarmed before its window") }
+        clock.advance(by: .milliseconds(1))
+        try await waitUntil("End must disarm once its window passes") { !end.armed }
+        guard !end.press(), end.armed else { throw CaptureFailure(message: "A press after the window must arm End again, not end the session") }
+        end.disarm()
+        print("Recording pill: End arms on a first press, ends on a second within 4 s, disarms after: PASS")
     }
     /// The root gives every synthetic mode in-memory preferences, no store of the user, no
     /// keychain, and a capture that never opens the microphone.
@@ -110,19 +144,19 @@ import HWYDCore
     }
     private static func checkSummaryLifecycle(directory: URL) async throws {
         let slot = SummarizerSlot(), notices = RecordingNotifier()
-        let keyless = SummarizerEnvironment(dataDirectory: directory, mcpExecutable: HelperLocator.app.mcp) { _ in nil }
+        let agentless = SummarizerEnvironment(dataDirectory: directory, mcpExecutable: HelperLocator.app.mcp)
         let model = AppModel(environment: try .synthetic(directory: directory, notifier: notices,
-                                                         summarizer: { slot.fixture ?? SummarizerFactory.make($0, environment: keyless) }))
+                                                         summarizer: { slot.fixture ?? SummarizerFactory.make($0, environment: agentless) }))
         await model.load()
         let recording = Recording(title: "Summary lifecycle fixture", notes: "Before")
         model.sessionLibrary.insert(recording); model.selectedID = recording.id
-        // The summarizer owns its conditions: off, then a non-loopback server, are refused before any run.
+        // The summarizer owns its conditions: off, then without an agent command, are refused before any run.
         model.summarySettings.enabled = false
         guard model.summaryAvailability == .unavailable(.disabled) else { throw CaptureFailure(message: "Disabled summary must be unavailable") }
         model.summarySettings.enabled = true
-        model.summarySettings.select(.local); model.summarySettings.endpoint = "https://example.com/v1"; model.summarySettings.localModel = "fixture"
-        guard model.summaryAvailability == .unavailable(.localServerNotConfigured) else {
-            throw CaptureFailure(message: "A non-loopback summary server must be unavailable")
+        model.summarySettings.agentCommand = ""
+        guard model.summaryAvailability == .unavailable(.agentCommandMissing) else {
+            throw CaptureFailure(message: "A summary without an agent command must be unavailable")
         }
         guard case .refused(.unavailable) = await model.requestSummary(recording.id), model.summaryID == nil,
               notices.notices.contains(where: { $0.style == .error && $0.actions.first?.title == String(localized: "Réglages") }) else {
@@ -169,9 +203,9 @@ import HWYDCore
     /// microphone is used. The setting lives in this model's in-memory preferences.
     private static func checkAutomaticSummary(directory: URL) async throws {
         let slot = SummarizerSlot(), notices = RecordingNotifier()
-        let keyless = SummarizerEnvironment(dataDirectory: directory, mcpExecutable: HelperLocator.app.mcp) { _ in nil }
+        let agentless = SummarizerEnvironment(dataDirectory: directory, mcpExecutable: HelperLocator.app.mcp)
         let model = AppModel(environment: try .synthetic(directory: directory, notifier: notices,
-                                                         summarizer: { slot.fixture ?? SummarizerFactory.make($0, environment: keyless) },
+                                                         summarizer: { slot.fixture ?? SummarizerFactory.make($0, environment: agentless) },
                                                          automaticSummaryDelay: .zero))
         await model.load()
         guard let trigger = model.automaticSummary, !model.summarySettings.automatic else { throw CaptureFailure(message: "Automatic summary must be off by default") }
@@ -223,7 +257,7 @@ import HWYDCore
         notices.clear()
         // Unavailable: the summarizer refuses, and the automatic request says nothing.
         slot.fixture = nil
-        model.summarySettings.select(.local); model.summarySettings.endpoint = "https://example.com/v1"; model.summarySettings.localModel = "fixture"
+        model.summarySettings.agentCommand = ""
         model.update(item.id) { try? $0.renameSpeaker(voice.id, to: "Alice C.") } // l10n:ignore
         try await settle()
         guard notices.notices.isEmpty, model.summaryID == nil else { throw CaptureFailure(message: "A refused automatic summary was reported") }
@@ -395,6 +429,36 @@ import HWYDCore
     }
     /// A model opened on a test directory refuses a real capture, even outside demo mode: only the
     /// installed app opens the microphone.
+    /// « Donner accès » opens the agent's own confirmation; the state follows what the agent reports,
+    /// and the configuration for other agents names the bundled helper.
+    private static func checkAgentAccess(directory: URL) async throws {
+        let notices = RecordingNotifier()
+        var environment = try AppEnvironment.synthetic(directory: directory, notifier: notices)
+        let desktop = FixedAgentAccess(id: "claude-desktop", name: "Claude Desktop", state: .available, confirmsInAgent: true)
+        let codex = FixedAgentAccess(id: "codex", name: "Codex", state: .outdated)
+        let absent = FixedAgentAccess(id: "absent", name: "Absent", state: .agentMissing)
+        environment.agentAccess = [desktop, codex, absent]
+        let model = AppModel(environment: environment)
+        await model.refreshAgentAccess().value
+        guard model.agentAccessStates == ["claude-desktop": .available, "codex": .outdated, "absent": .agentMissing] else { throw CaptureFailure(message: "Agent access states not read") }
+        // Claude Desktop finishes in its own window: the row waits for its confirmation.
+        await model.grantAgentAccess("claude-desktop")?.value
+        guard desktop.grants == 1, model.agentAccessPending == ["claude-desktop"], model.agentAccessWorking.isEmpty else { throw CaptureFailure(message: "Access not asked") }
+        // Confirmed in the agent, seen when HWYD becomes active again.
+        desktop.current = .granted
+        NotificationCenter.default.post(name: NSApplication.didBecomeActiveNotification, object: nil)
+        try await waitUntil("Granted access not seen") { model.agentAccessStates["claude-desktop"] == .granted && model.agentAccessPending.isEmpty }
+        // A command line agent is repaired at once and says so.
+        codex.current = .granted
+        await model.grantAgentAccess("codex")?.value
+        guard codex.grants == 1, model.agentAccessStates["codex"] == .granted, !model.agentAccessPending.contains("codex"),
+              notices.messages.last?.hasPrefix("Codex") == true else { throw CaptureFailure(message: "Repair not done") }
+        let pasteboard = NSPasteboard(name: NSPasteboard.Name("hwyd-check-\(UUID().uuidString)"))
+        defer { pasteboard.releaseGlobally() }
+        model.copyMCPConfiguration(to: pasteboard)
+        guard let copied = pasteboard.string(forType: .string), copied.contains(model.helpers.mcp.path) else { throw CaptureFailure(message: "MCP configuration not copied") }
+        print("Agent access: states, Claude Desktop confirmed on activation, command line agent repaired, configuration for other agents: PASS")
+    }
     private static func checkNoMicrophone(directory: URL) async throws {
         let notices = RecordingNotifier()
         let model = AppModel(environment: try .synthetic(directory: directory, notifier: notices))
@@ -576,21 +640,11 @@ import HWYDCore
         await model.startCapture(kind: .voiceMemo, title: "Idée produit").value // l10n:ignore
         guard model.activeCapture?.title == "Idée produit", model.activeCapture?.kind == .voiceMemo else { throw CaptureFailure(message: "Typed name was not applied") } // l10n:ignore
         await model.stopCapture().value
-        // With other people, the start button declares first, then starts; the declaration is recorded.
         model.requestNewSession(); model.newSessionKind = .meeting
         await model.startNewSession().value
-        guard model.activeCaptureID == nil, model.newSessionNeedsConsent else { throw CaptureFailure(message: "A meeting started without the consent declaration") }
-        await model.advanceNewSession().value
-        guard model.activeCaptureID == nil, model.newSessionConsentAt != nil, model.newSessionCanStart else { throw CaptureFailure(message: "The first press must only declare") }
-        await model.advanceNewSession().value
-        guard let declared = model.activeCapture, declared.consentAnnounced, declared.consentAnnouncedAt != nil else {
-            throw CaptureFailure(message: "The consent declaration was not recorded")
+        guard let meeting = model.activeCapture, meeting.kind == .meeting, !meeting.consentAnnounced, meeting.consentAnnouncedAt == nil else {
+            throw CaptureFailure(message: "Starting a meeting should record audio without declaring consent")
         }
-        await model.stopCapture().value
-        // A voice memo records no one else: it starts at once, with no declaration.
-        model.requestNewSession(); model.newSessionKind = .voiceMemo
-        await model.advanceNewSession().value
-        guard let memo = model.activeCapture, !memo.consentAnnounced, memo.consentAnnouncedAt == nil else { throw CaptureFailure(message: "A voice memo must start without a consent declaration") }
         await model.stopCapture().value
 
         // A fresh model: its toasts hold none of the capture notices above. Their time is the check's.
@@ -707,7 +761,9 @@ import HWYDCore
         try await checkSessionResume(directory: directory.appendingPathComponent("resume-test"))
         try await checkMicrophoneSwitch(directory: directory.appendingPathComponent("microphone-test"))
         try await checkNoMicrophone(directory: directory.appendingPathComponent("no-microphone-test"))
+        try await checkAgentAccess(directory: directory.appendingPathComponent("agent-access-test"))
         try await checkSyntheticEnvironments(directory: directory.appendingPathComponent("environments-test"))
+        try await checkRecordingOverlay(directory: directory.appendingPathComponent("overlay-test"))
         let notices = RecordingNotifier(), coordinator = WorkCoordinator()
         // The capture clock is the check's: the timer moves only when the check advances it.
         let captureClock = ManualClock()
@@ -741,6 +797,15 @@ import HWYDCore
         guard let example = model.recordings.first, let unknown = example.speakers.first(where: { !$0.confirmed }) else { throw CaptureFailure(message: "Missing demo") }
         model.select(example); model.beginSpeakerEdit(unknown); model.speakerName = "Léa"; model.confirmSpeaker() // l10n:ignore
         guard model.selected?.speakers.first(where: { $0.id == unknown.id })?.label == "Léa", model.selected?.summary != nil, model.selected?.summaryIsStale == true else { throw CaptureFailure(message: "UI rename failed or removed the summary") } // l10n:ignore
+        // Typing a known person's name, whatever its case and accents, links the voice to that person.
+        let knownPeople = model.people, zoe = VoicePerson(name: "Inès Vidal") // l10n:ignore
+        model.people = knownPeople + [zoe]
+        model.beginSpeakerEdit(unknown); model.speakerName = " ines VIDAL "; model.confirmSpeaker() // l10n:ignore
+        guard let linked = model.selected?.speakers.first(where: { $0.id == unknown.id }), linked.personID == zoe.id, linked.label == zoe.name, linked.confirmed else {
+            throw CaptureFailure(message: "A known person's name did not link the voice to that person")
+        }
+        model.people = knownPeople
+        model.beginSpeakerEdit(unknown); model.speakerName = "Léa"; model.confirmSpeaker() // l10n:ignore
         guard let beforeCorrection = model.selected,
               let passage = beforeCorrection.segments.first(where: { $0.speakerID != nil }) else {
             throw CaptureFailure(message: "Missing correction fixture")
@@ -795,10 +860,6 @@ import HWYDCore
             throw CaptureFailure(message: "Separating a merged voice failed")
         }
         model.mergeSpeaker(unknown.id, into: camille.id)
-        // Memorizing a named voice waits for an explicit confirmation.
-        model.requestEnrollment(camille.id)
-        guard model.enrollmentCandidateID == camille.id, !model.voiceBusy, model.people == peopleBefore else { throw CaptureFailure(message: "Enrollment started without confirmation") }
-        model.enrollmentCandidateID = nil
         // Splitting a voice that held two people in turn: a new voice, its name editor, no enrollment, undoable.
         notices.clear()
         guard let beforeVoiceSplit = model.selected,

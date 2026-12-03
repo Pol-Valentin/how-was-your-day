@@ -10,17 +10,38 @@ Entries describe what a user observes. The detailed release notes published on G
 ## [Unreleased]
 
 ### Added
-- HWYD offers to record when another app keeps the microphone open for more than 8 seconds, such as a video meeting or a call: a notification names the app, with « Enregistrer » and « Pas cette fois ». Nothing is recorded without your answer, and HWYD does not open the microphone to find out. One offer per conversation; Settings > Audio & Voice > « Proposer d’enregistrer quand une app utilise le micro » turns it off.
+- HWYD offers to record when another app keeps the microphone open for more than 8 seconds, such as a video meeting or a call: a notification names the app, with « Enregistrer » and « Pas cette fois ». Nothing is recorded without your answer, and HWYD does not open the microphone to find out. A call in Safari is seen as Safari; a FaceTime call is not offered yet. One offer per conversation; Settings > Audio & Voice > « Proposer d’enregistrer quand une app utilise le micro » turns it off.
+- In meetings and exchanges, the summary agent can flag a spoken recording agreement. The stamp on the player replays the original opening exchange.
+- HWYD can be added to Claude Desktop as an extension, for conversations and Cowork tasks: Réglages › Accès des agents › « Donner accès », then confirm in Claude Desktop. Claude Code, Codex and Gemini CLI get access from the same screen in one click: HWYD runs their own `mcp add` command, and « Réparer » updates an entry left by an earlier version (with `--read-only`, which no longer starts). The screen shows whether access is given or turned off, and copies the MCP configuration for other agents (« Copier la configuration »). The welcome tour ends with this step. « Données et agents » is now « Données ». Claude then reads your sessions' summaries, decisions and transcripts. The app must be in `/Applications`, and Claude Desktop warns that Anthropic has not verified the developer, as for any extension installed from a file.
+
+### Changed
+- Naming a voice now goes through one sheet, « Qui parle ici ? », opened from the tile's button. The search field is ready to type and ignores case, accents and word order. The list shows the session's voices that can be regrouped, then known people in alphabetical order with their status. The arrow keys choose a result and Return confirms. A new name can be typed in the same field. Settings › Audio & Voice also lists people alphabetically.
+- Naming a voice now memorizes it. « Nommer sans retenir sa voix », in the chevron of the « Nommer » button, names it for the session only. Nothing is memorized for a person who opposed recognition or a voice with less than 20 seconds of speech, and the sheet says why.
+- Regrouping, separating and ignoring a voice move into the naming sheet. The tile menu and the separate « Mémoriser cette voix… » confirmation are gone.
+- A reminder to ask participants for consent during capture replaces the manual declaration step.
+
+### Removed
+- **Breaking.** The MCP server only reads. Your agents retrieve summaries, decisions and transcripts of past sessions; they no longer change notes or voice names. The `set_notes` and `rename_speaker` tools, the `--allow-write` and `--read-only` arguments and the « Autoriser les agents à modifier notes et noms » setting are gone. An MCP configuration that still passes `--read-only` or `--allow-write` fails to start: remove the argument. The settings section that held the publication folder is now called « Publication ».
+- **Breaking:** summaries are now written only by an ACP agent you install and sign in to (Claude Code, Codex, Mistral Vibe, Grok, Gemini CLI). The local server option (LM Studio, Ollama, any OpenAI-compatible endpoint) and the hosted providers (Mistral, OpenAI, Anthropic, Google Gemini with your own API key) are gone, with their settings: server address, model, loaded context, reasoning toggle, API key and model list. If your summaries used one of them, they are turned off after the update, automatic summaries included: choose an agent in the summary settings to turn them back on. No session is sent to an agent you did not choose. The API keys HWYD stored in the keychain for these providers are deleted on the first launch. Summaries already written stay as they are.
+
+### Fixed
+- Codex can connect to the MCP server when it advertises experimental client capabilities.
+
+## [0.19.0] - 2026-11-28
+
+### Added
+- An optional floating pill shows the running recording above every app, including full screen: a copper dot and the duration, whether your microphone and the call audio pick up sound, then Pause (Resume while paused), Notes and End. Ending takes two clicks: the first turns the button into « Terminer », the second within 4 s ends the session, otherwise it reverts. The pill dims slightly until the pointer comes near, does not take focus from your call, moves by any part that is not a button, from one screen to another, keeps its place and always stays fully on screen. Choose Horizontal or Vertical in Settings › General › Recording pill; it is hidden by default.
 - The type of a finished session can be changed from the label above its title (« Mémo », « Échange », « Réunion »), without resuming the recording. A voice memo turned into a meeting does not gain a consent declaration: its export still records that none was made.
 
 ### Changed
-- A summary written by your agent now starts from your notes. Timed notes, free notes and the images pasted during the session (up to eight, when the agent reads images) go with the transcript, each timed note tied to the passage under way when it was taken. The agent writes with them in mind (who speaks, the right names, what you found important) without copying them, and the transcript prevails when a note says otherwise: the contradiction is pointed out in the context section. The summary export then warns that your notes were used, so you can check that nothing you wanted to keep private shows through. Hosted providers still receive no notes.
+- A person who opposed voice recognition can still be chosen by hand to name a voice, from « Personnes connues » in the voice menu or through the MCP tool `rename_speaker`, and `get_participants` lists them. Opposition keeps blocking their voice print, enrollment and recognition; naming reads and writes no print.
+- The transcript stays the basis of a summary written by your agent, and your notes now complement it. Timed notes, free notes and the images pasted during the session (up to eight, when the agent reads images) go with the transcript, each timed note tied to the passage under way when it was taken. The agent uses them to confirm and complete what it hears (who speaks, the right names, what you found important) without copying them, and the transcript prevails when a note says otherwise: the contradiction is pointed out in the context section. The summary export then warns that your notes were used, so you can check that nothing you wanted to keep private shows through. Hosted providers still receive no notes.
 - The summary agent now receives its instructions in English whatever the summary language, which the prompt states once. The summary keeps the language you chose; only the prompt sent to the agent changes, under a new prompt version.
 
 ### Fixed
+- Recording with the Mac's built-in microphone during a call (FaceTime, Google Meet in Chrome, Safari or Firefox) now keeps your voice at its usual level. While a call app uses the built-in microphone, macOS gives other apps only its raw capsules, about 35 dB quieter: HWYD now averages them and raises them, whether the call was already running when the recording started or begins later. Joining or leaving a call no longer stops the recording with « La capture a perdu des buffers audio »: the capture starts again on the new format, and the gap of a fraction of a second is left out of the recording. External microphones are unchanged.
 - Next steps no longer list an offer the other person declined (« je t'envoie l'artefact », « non non, c'était juste curiosité »), a joke, or a reply to a suggestion made outside the recording, such as in the call chat. When in doubt about whether a commitment is serious, the summary leaves it out. Existing summaries are unchanged until generated again.
-
-### Fixed
+- The README no longer says images are never sent to the summarizer: an ACP agent that reads images receives up to eight of them.
 - The welcome tour now finds Claude Code, Codex and their npm adapter when their directory is added to the `PATH` in `~/.zshrc` (Claude Code's own installer, nvm, fnm, Volta), so « Installer et connecter » shows as soon as the `claude` command is installed. HWYD asks your shell for its `PATH` once per launch and also looks in the usual install locations; agents start with that same `PATH`. When npm cannot write to its global folder, the adapter is installed under `~/.local` instead, and when npm is missing the message asks for Node.js.
 
 ## [0.18.0] - 2026-11-21
@@ -267,7 +288,8 @@ Entries describe what a user observes. The detailed release notes published on G
 ### Added
 - First experimental release for Apple Silicon and macOS 26+: separate microphone and system audio recording, local French transcription, optional diarization, notes and speaker corrections, optional local summaries, calendar reminders, Markdown/JSON exports and a standalone MCP server.
 
-[Unreleased]: https://github.com/alepee/how-was-your-day/compare/v0.18.0...HEAD
+[Unreleased]: https://github.com/alepee/how-was-your-day/compare/v0.19.0...HEAD
+[0.19.0]: https://github.com/alepee/how-was-your-day/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/alepee/how-was-your-day/compare/v0.17.0...v0.18.0
 [0.17.0]: https://github.com/alepee/how-was-your-day/compare/v0.16.0...v0.17.0
 [0.16.0]: https://github.com/alepee/how-was-your-day/compare/v0.15.0...v0.16.0

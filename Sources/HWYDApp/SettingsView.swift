@@ -3,7 +3,7 @@ import Carbon.HIToolbox
 import HWYDCore
 
 enum SettingsCategory: String, CaseIterable, Identifiable {
-    case general = "Général", calendar = "Calendrier", audio = "Audio et voix", summary = "Synthèse", data = "Données et agents" // l10n:ignore (identifiers, display uses title)
+    case general = "Général", calendar = "Calendrier", audio = "Audio et voix", summary = "Synthèse", agents = "Accès des agents", data = "Données et agents" // l10n:ignore (identifiers, display uses title)
     var id: String { rawValue }
     var symbol: String {
         switch self {
@@ -11,6 +11,7 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
         case .calendar: "calendar"
         case .audio: "waveform"
         case .summary: "sparkles"
+        case .agents: "person.badge.key"
         case .data: "internaldrive"
         }
     }
@@ -21,7 +22,8 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
         case .calendar: String(localized: "Calendrier")
         case .audio: String(localized: "Audio et voix")
         case .summary: String(localized: "Synthèse")
-        case .data: String(localized: "Données et agents")
+        case .agents: String(localized: "Accès des agents")
+        case .data: String(localized: "Données")
         }
     }
     var subtitle: String {
@@ -29,8 +31,9 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
         case .general: String(localized: "Personnalisez votre espace de travail.")
         case .calendar: String(localized: "Retrouvez vos réunions et choisissez quand recevoir un rappel.")
         case .audio: String(localized: "Transcription, séparation des voix et personnes mémorisées sur ce Mac.")
-        case .summary: String(localized: "Choisissez le modèle qui résume vos sessions, sur ce Mac ou chez un fournisseur.")
-        case .data: String(localized: "Retrouvez vos fichiers et contrôlez l’accès de vos outils.")
+        case .summary: String(localized: "Choisissez l’agent qui résume vos sessions, comme Claude Code ou Codex.")
+        case .agents: String(localized: "Vos agents retrouvent vos sessions quand vous leur posez une question.")
+        case .data: String(localized: "Retrouvez vos fichiers et publiez vos sessions.")
         }
     }
 }
@@ -38,7 +41,6 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
 /// Settings apply as they change: there is no save button.
 struct SettingsView: View {
     @EnvironmentObject var model: AppModel
-    @State private var apiKeyDraft = ""
     /// Bindings to the summary settings; the model republishes their changes.
     private var summaryBindings: ObservedObject<SummarySettings>.Wrapper { ObservedObject(wrappedValue: model.summarySettings).projectedValue }
     @ObservedObject private var updater = AppRoot.updater
@@ -63,18 +65,11 @@ struct SettingsView: View {
         }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .onChange(of: model.summarySettings.enabled) { _, _ in model.summarySettings.save() }
             .onChange(of: model.summarySettings.automatic) { _, _ in model.summarySettings.save() }
-            .onChange(of: model.summarySettings.endpoint) { _, _ in model.summarySettings.save() }
-            .onChange(of: model.summarySettings.localModel) { _, _ in model.summarySettings.save() }
-            .onChange(of: model.summarySettings.contextTokens) { _, _ in model.summarySettings.save() }
-            .onChange(of: model.summarySettings.reasoningDisabled) { _, _ in model.summarySettings.save() }
-            .onChange(of: model.summarySettings.hostedModel) { _, _ in model.summarySettings.save() }
             .onChange(of: model.summarySettings.agentCommand) { _, _ in model.summarySettings.save() }
             .onChange(of: model.summarySettings.agentDirectory) { _, _ in model.summarySettings.save() }
             .onDisappear { model.summarySettings.save() }
-            .task(id: model.settingsCategory == .summary ? model.summarySettings.service.rawValue + String(model.summarySettings.keyStored) : "") {
-                guard model.settingsCategory == .summary else { return }
-                if model.summarySettings.service == .agent { model.summarySettings.detectAgents() }
-                else if model.summarySettings.availableModels.isEmpty { model.summarySettings.refreshModels() }
+            .task(id: model.settingsCategory) {
+                if model.settingsCategory == .summary { model.summarySettings.detectAgents() }
             }
     }
     @ViewBuilder private var content: some View {
@@ -97,6 +92,13 @@ struct SettingsView: View {
                     Picker("Thème", selection: $model.appearancePreference) {
                         ForEach(AppearancePreference.allCases) { preference in Text(preference.title).tag(preference) }
                     }.pickerStyle(.segmented).labelsHidden().frame(width: 260)
+                }
+            }
+            section(String(localized: "Pastille d’enregistrement"), symbol: "record.circle") {
+                row(String(localized: "Pendant un enregistrement"), help: String(localized: "Une petite fenêtre reste au-dessus des autres applications, y compris en plein écran : durée, niveaux du micro et du son système, pause, reprise et fin de session. Déplacez-la par sa poignée ou ses bords, d’un écran à l’autre ; un clic sur la durée ouvre les notes.")) {
+                    Picker("Pastille d’enregistrement", selection: $model.recordingOverlay) {
+                        ForEach(RecordingOverlayLayout.allCases, id: \.self) { layout in Text(layout.title).tag(layout) }
+                    }.pickerStyle(.segmented).labelsHidden().frame(width: 300)
                 }
             }
             section(String(localized: "Raccourci"), symbol: "keyboard") {
@@ -170,32 +172,39 @@ struct SettingsView: View {
                 if model.people.isEmpty {
                     row(String(localized: "Aucune voix mémorisée")) { EmptyView() }
                 }
-                ForEach(model.people) { person in VoicePersonRow(person: person) }
+                ForEach(PeopleSearch.sorted(model.people)) { person in VoicePersonRow(person: person) }
             }.disabled(model.isDemoMode)
         case .summary:
-            section(String(localized: "Synthèse"), symbol: "sparkles", help: String(localized: "Une synthèse se lance depuis la session, ou seule quand la session est prête si la génération automatique est activée. Les étapes validées sont conservées pour reprendre après une interruption.")) {
+            section(String(localized: "Synthèse"), symbol: "sparkles", help: String(localized: "Une synthèse se lance depuis la session, ou seule quand la session est prête si la génération automatique est activée. Elle est rédigée par l’agent choisi ci-dessous.")) {
                 toggleRow(String(localized: "Activer la synthèse"), isOn: summaryBindings.enabled)
-                toggleRow(String(localized: "Générer automatiquement"), help: String(localized: "La synthèse démarre seule 10 secondes après que la session est prête : transcript terminé et chaque voix nommée, confirmée ou ignorée. Une tentative par version du transcript, jusqu’à obtenir une synthèse ; ensuite, la régénérer reste votre choix. Les sessions terminées avant l’activation ne sont pas traitées. Avec un fournisseur en ligne, le transcript lui est envoyé sans autre action."), isOn: summaryBindings.automatic)
+                toggleRow(String(localized: "Générer automatiquement"), help: String(localized: "La synthèse démarre seule 10 secondes après que la session est prête : transcript terminé et chaque voix nommée, confirmée ou ignorée. Une tentative par version du transcript, jusqu’à obtenir une synthèse ; ensuite, la régénérer reste votre choix. Les sessions terminées avant l’activation ne sont pas traitées. L’agent reçoit alors la session sans autre action de votre part."), isOn: summaryBindings.automatic)
                     .disabled(!model.summarySettings.enabled)
-                row(String(localized: "Fournisseur"), help: String(localized: "Le serveur local garde le transcript sur ce Mac. Un agent ACP (Claude Code, Codex…) rédige avec votre propre contexte. Avec Mistral, OpenAI, Anthropic ou Google Gemini, le transcript est envoyé au fournisseur à chaque synthèse, une fois sa clé API enregistrée.")) {
-                    Picker("Fournisseur", selection: Binding(get: { model.summarySettings.service }, set: { model.summarySettings.select($0) })) {
-                        ForEach(SummaryService.allCases) { service in Text(service.displayName).tag(service) }
-                    }.labelsHidden().frame(width: 200)
-                }
-                switch model.summarySettings.service {
-                case .local: localSummaryRows
-                case .agent: agentSummaryRows
-                default: remoteSummaryRows
-                }
+                agentSummaryRows
             }.disabled(model.isDemoMode)
+        case .agents:
+            section(String(localized: "Agents de ce Mac"), symbol: "person.badge.key") {
+                Text("Ils lisent les synthèses, décisions et transcripts de vos sessions. Ils ne modifient rien et n’accèdent jamais à l’audio ni aux empreintes vocales.")
+                    .font(.system(size: Studio.Size.caption)).foregroundStyle(Studio.muted).fixedSize(horizontal: false, vertical: true).padding(.bottom, 8)
+                let agents = model.agentAccess.filter { (model.agentAccessStates[$0.id] ?? .agentMissing) != .agentMissing }
+                if agents.isEmpty {
+                    agentRow(String(localized: "Aucun agent pris en charge sur ce Mac"), detail: String(localized: "Claude Desktop, Claude Code, Codex et Gemini CLI reçoivent l’accès en un clic une fois installés.")) { EmptyView() }
+                }
+                ForEach(agents, id: \.id) { agent in
+                    let state = model.agentAccessStates[agent.id] ?? .agentMissing
+                    agentRow(agent.name, detail: agent.detail(state, pending: model.agentAccessPending.contains(agent.id)),
+                             warning: state == .disabled || state == .unsupportedLocation || state == .outdated) { AgentAccessControl(agent: agent) }
+                }
+                agentRow(String(localized: "Autre agent"), detail: String(localized: "Cursor, VS Code… : ajoutez HWYD à sa configuration MCP.")) {
+                    Button("Copier la configuration") { model.copyMCPConfiguration() }.buttonStyle(StudioButtonStyle(compact: true))
+                }
+            }.onAppear { model.refreshAgentAccess() }
         case .data:
             section(String(localized: "Données locales"), symbol: "internaldrive") {
                 row(String(localized: "Dossier de données")) {
                     Button("Ouvrir") { NSWorkspace.shared.open(model.dataDirectory) }.buttonStyle(StudioButtonStyle(compact: true))
                 }
             }
-            section(String(localized: "Agents et exports"), symbol: "externaldrive.connected.to.line.below") {
-                toggleRow(String(localized: "Autoriser les agents à modifier notes et noms"), help: String(localized: "MCP reste en lecture seule par défaut. Les écritures exigent aussi --allow-write au lancement du serveur."), isOn: Binding(get: { model.mcpWritesEnabled }, set: { model.setMCPWrites($0) }))
+            section(String(localized: "Publication"), symbol: "externaldrive.connected.to.line.below") {
                 row(String(localized: "Dossier de publication")) {
                     if !model.exportDirectory.isEmpty {
                         Text(model.exportDirectory).font(.system(size: Studio.Size.caption)).foregroundStyle(Studio.muted).lineLimit(1).truncationMode(.middle).textSelection(.enabled)
@@ -204,23 +213,6 @@ struct SettingsView: View {
                 }
             }.disabled(model.isDemoMode)
         }
-    }
-    @ViewBuilder private var localSummaryRows: some View {
-        row(String(localized: "Adresse du serveur local"), help: String(localized: "LM Studio ou Ollama, API OpenAI-compatible et JSON Schema requis. Seules les adresses de boucle locale sont acceptées.")) {
-            TextField("http://127.0.0.1:1234/v1", text: summaryBindings.endpoint).textFieldStyle(.roundedBorder).frame(width: 280)
-        }
-        row(String(localized: "Modèle chargé")) {
-            TextField("Identifiant du modèle", text: summaryBindings.localModel).textFieldStyle(.roundedBorder).frame(width: 280)
-        }
-        row(String(localized: "Contexte chargé dans le serveur"), help: String(localized: "Indiquez le contexte chargé dans LM Studio. HWYD traite les longues sessions par portions bornées et rédige chaque sujet à partir de ses sources. Un grand contexte serveur n’augmente pas automatiquement la taille des requêtes. Pour limiter la mémoire, chargez un seul modèle et une seule requête à la fois : ce réglage ne modifie pas la mémoire allouée par le serveur.")) {
-            Picker("Contexte chargé dans le serveur", selection: summaryBindings.contextTokens) {
-                Text("16k tokens").tag(16384)
-                Text("32k tokens").tag(32768)
-                Text("64k tokens").tag(65536)
-                Text("128k tokens").tag(131072)
-            }.labelsHidden().frame(width: 150)
-        }
-        toggleRow(String(localized: "Désactiver le raisonnement étendu"), help: String(localized: "Peut réduire le temps de génération. À activer si le modèle ne renvoie pas de synthèse avec les sorties structurées. Le serveur doit accepter cette option."), isOn: summaryBindings.reasoningDisabled)
     }
     @ViewBuilder private var agentSummaryRows: some View {
         row(String(localized: "Agent"), help: String(localized: "Agent compatible ACP (Agent Client Protocol) installé et connecté sur ce Mac. La commande s’exécute dans un shell de connexion ; vous pouvez en saisir une autre.")) {
@@ -250,48 +242,6 @@ struct SettingsView: View {
             .padding(.vertical, 8).frame(maxWidth: .infinity, alignment: .leading)
             .overlay(alignment: .top) { Rectangle().fill(Studio.line.opacity(0.55)).frame(height: 0.5) }
     }
-    @ViewBuilder private var remoteSummaryRows: some View {
-        let name = model.summarySettings.service.displayName
-        row(String(localized: "Clé API"), help: String(localized: "Stockée dans le trousseau de ce Mac, jamais dans les réglages, les exports ou la base. Les requêtes sont facturées sur votre compte \(name).")) {
-            if model.summarySettings.keyStored {
-                Text("Enregistrée").font(.system(size: Studio.Size.caption)).foregroundStyle(Studio.muted)
-                Button("Supprimer") { model.summarySettings.removeKey() }.buttonStyle(StudioButtonStyle(compact: true))
-            } else {
-                SecureField("Clé \(name)", text: $apiKeyDraft).textFieldStyle(.roundedBorder).frame(width: 220)
-                    .onSubmit { model.summarySettings.saveKey(apiKeyDraft); apiKeyDraft = "" }
-                Button("Enregistrer") { model.summarySettings.saveKey(apiKeyDraft); apiKeyDraft = "" }
-                    .buttonStyle(StudioButtonStyle(compact: true)).disabled(apiKeyDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-            }
-        }
-        row(String(localized: "Modèle"), help: String(localized: "Liste des modèles proposés par \(name) pour votre clé. Vous pouvez aussi saisir un identifiant. Le contexte des modèles hébergés est bien plus grand que celui d’un serveur local : une session d’une heure tient en quelques requêtes.")) {
-            if model.summarySettings.modelsLoading { ProgressView().controlSize(.small) }
-            TextField(model.summarySettings.keyStored ? String(localized: "Choisissez un modèle") : model.summarySettings.service.defaultModel, text: summaryBindings.hostedModel)
-                .textFieldStyle(.roundedBorder).frame(width: 220)
-                .textInputSuggestions {
-                    ForEach(modelSuggestions, id: \.self) { id in Text(id).textInputCompletion(id) }
-                }
-            Menu {
-                ForEach(model.summarySettings.availableModels, id: \.self) { id in
-                    Button(id) { model.summarySettings.hostedModel = id }
-                }
-                if !model.summarySettings.availableModels.isEmpty { Divider() }
-                Button("Actualiser la liste") { model.summarySettings.refreshModels() }.disabled(!model.summarySettings.keyStored || model.summarySettings.modelsLoading)
-            } label: { Image(systemName: "list.bullet") }
-                .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
-                .help(model.summarySettings.keyStored ? "Modèles disponibles chez \(name)" : "Enregistrez une clé pour afficher les modèles")
-                .accessibilityLabel("Modèles disponibles")
-        }
-        Text("À chaque synthèse, le titre, le transcript et les noms des voix sont envoyés à \(name), dont les conditions de traitement et de conservation s’appliquent. Les notes, l’audio et les empreintes vocales restent sur ce Mac.")
-            .font(.system(size: Studio.Size.caption)).foregroundStyle(Studio.muted).fixedSize(horizontal: false, vertical: true)
-            .padding(.vertical, 8).frame(maxWidth: .infinity, alignment: .leading)
-            .overlay(alignment: .top) { Rectangle().fill(Studio.line.opacity(0.55)).frame(height: 0.5) }
-    }
-    /// Models matching what is typed, at most ten, for the field's completion list.
-    private var modelSuggestions: [String] {
-        let typed = model.summarySettings.hostedModel.trimmingCharacters(in: .whitespaces).lowercased()
-        let matches = typed.isEmpty ? model.summarySettings.availableModels : model.summarySettings.availableModels.filter { $0.lowercased().contains(typed) && $0.lowercased() != typed }
-        return Array(matches.prefix(10))
-    }
     /// The state comes first; the action stays available to repair an installation.
     @ViewBuilder private func installControl(ready: Bool, busy: Bool, action: @escaping () -> Void) -> some View {
         if busy {
@@ -318,6 +268,21 @@ struct SettingsView: View {
         HStack(spacing: 8) {
             Text(title).font(.system(size: Studio.Size.body))
             if let help { HelpButton(text: help) }
+            Spacer(minLength: 12)
+            control()
+        }.frame(minHeight: 26).padding(.vertical, 8)
+            .overlay(alignment: .top) { Rectangle().fill(Studio.line.opacity(0.55)).frame(height: 0.5) }
+    }
+    /// An agent: its name, one line on where the access applies or what to do, then its control.
+    private func agentRow<Control: View>(_ title: String, detail: String?, warning: Bool = false, @ViewBuilder control: () -> Control) -> some View {
+        HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.system(size: Studio.Size.body))
+                if let detail {
+                    Text(detail).font(.system(size: Studio.Size.caption)).foregroundStyle(warning ? Studio.copper : Studio.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
             Spacer(minLength: 12)
             control()
         }.frame(minHeight: 26).padding(.vertical, 8)
@@ -464,5 +429,37 @@ struct ShortcutRecorder: View {
         if let monitor { NSEvent.removeMonitor(monitor) }
         monitor = nil
         if listening { listening = false; AppRoot.model.reloadRecordingShortcut() }
+    }
+}
+
+/// What one agent's access is, or the action that gives it: the same in the settings and the tour.
+struct AgentAccessControl: View {
+    @EnvironmentObject var model: AppModel
+    let agent: any AgentAccess
+    var body: some View {
+        if model.agentAccessWorking.contains(agent.id) {
+            ProgressView().controlSize(.small)
+        } else {
+            control
+        }
+    }
+    @ViewBuilder private var control: some View {
+        switch model.agentAccessStates[agent.id] ?? .agentMissing {
+        case .granted:
+            Label("Accès donné", systemImage: "checkmark.circle.fill").font(.system(size: Studio.Size.body)).foregroundStyle(Studio.mint)
+        case .disabled:
+            Text("Désactivé").font(.system(size: Studio.Size.caption)).foregroundStyle(Studio.copper)
+        case .available:
+            let pending = model.agentAccessPending.contains(agent.id)
+            Button(pending ? String(localized: "Rouvrir") : String(localized: "Donner accès")) { model.grantAgentAccess(agent.id) }
+                .buttonStyle(StudioButtonStyle(compact: true)).disabled(model.isDemoMode)
+        case .outdated:
+            Button("Réparer") { model.grantAgentAccess(agent.id) }
+                .buttonStyle(StudioButtonStyle(compact: true)).disabled(model.isDemoMode)
+        case .unsupportedLocation:
+            Text("Indisponible").font(.system(size: Studio.Size.caption)).foregroundStyle(Studio.muted)
+        case .agentMissing:
+            EmptyView()
+        }
     }
 }

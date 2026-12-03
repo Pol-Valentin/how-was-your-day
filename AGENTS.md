@@ -13,7 +13,7 @@ Public repository. Discussion and UI remain in French. New documentation, issues
 - Never rebuild over a binary that is recording.
 - Demo and synthetic tests stay separate from real data. No microphone is used by `--demo`, `--snapshot`, `--self-test`, `--ui-test` or `--asr-test`.
 - Never present a future feature as active. The README describes the limits of the current version.
-- No voice vector in exports or SQLite. A speaker correction is not consent to enrollment.
+- No voice vector in exports or SQLite. Naming a voice in the naming sheet also memorizes it, except with « Nommer sans retenir sa voix », for a person who opposed recognition, or under 20 s of speech. Every other speaker correction (regrouping, splitting, ignoring, post-processing, MCP rename) never reads or writes a voice print.
 - The C audio callback must not allocate, write to disk or take a blocking lock.
 - Tests and checks never depend on wall-clock timing: no fixed sleep followed by an assertion. Inject the clock or the delay, or wait on an observable condition with a generous upper bound that only limits a failure and never decides success.
 
@@ -65,7 +65,7 @@ Documentation is part of the definition of done, like tests. A PR that changes b
 | SQLite schema, stored models | [docs/data-model.md](docs/data-model.md) |
 | Markdown/JSON exports | [docs/output-format.md](docs/output-format.md) |
 | MCP tools or resources | [docs/mcp.md](docs/mcp.md), README § MCP |
-| Summary providers, prompts, schema | [docs/summary-workflow.md](docs/summary-workflow.md), [docs/review-integrations.md](docs/review-integrations.md) |
+| Summary agent, prompts, schema | [docs/summary-workflow.md](docs/summary-workflow.md), [docs/review-integrations.md](docs/review-integrations.md) |
 | Voice memory, identity, consent | [docs/voice-memory.md](docs/voice-memory.md) |
 | Voice post-processing (echo, split, merge, minor voices) | [docs/voice-post-processing.md](docs/voice-post-processing.md) |
 | UI strings, languages | [docs/localization.md](docs/localization.md) |

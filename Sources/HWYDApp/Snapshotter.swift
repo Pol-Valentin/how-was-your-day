@@ -1,6 +1,8 @@
 import AppKit
 import SwiftUI
 import HWYDCore
+/// The shared manual clock, named apart from the snapshots' capture clock below.
+private typealias StillClock = ManualClock
 
 @MainActor enum Snapshotter {
     static func run(into directory: URL) {
@@ -27,6 +29,29 @@ import HWYDCore
         let model = AppModel(environment: .preview(recordings: [item], preferences: preferences, capture: .unavailable("Snapshots never record."))) // l10n:ignore
         model.select(item); model.activeTab = .transcript
         render(RootView().environmentObject(model), size: .init(width: 1080, height: 790), to: url)
+    }
+    /// The « Qui parle ici ? » sheet on a session of the user's: an unnamed voice long enough to be
+    /// retained, other voices of the session, and known people with and without a print.
+    private static func renderSpeakerEditor(preferences: SettingsStore, into directory: URL) {
+        let you = Speaker(label: "Vous", confirmed: true), camille = Speaker(label: "Camille", confirmed: true), unknown = Speaker(label: "Voix 3") // l10n:ignore
+        let item = Recording(title: "Point d’équipe", kind: .meeting, startedAt: Date().addingTimeInterval(-5400), duration: 1260, speakers: [you, camille, unknown], segments: [ // l10n:ignore
+            .init(start: 10, end: 22, speakerID: camille.id, source: .system, text: "On fait le point sur la livraison de jeudi."), // l10n:ignore
+            .init(start: 25, end: 31, speakerID: you.id, source: .mic, text: "Il reste la relecture des textes."), // l10n:ignore
+            .init(start: 40, end: 70, speakerID: unknown.id, source: .system, text: "Je peux m’en charger demain matin, si tout le monde est d’accord."), // l10n:ignore
+            .init(start: 72, end: 80, speakerID: camille.id, source: .system, text: "Parfait, merci.")]) // l10n:ignore
+        let model = AppModel(environment: .preview(recordings: [item], preferences: preferences, capture: .unavailable("Snapshots never record."))) // l10n:ignore
+        model.select(item)
+        var jordan = VoicePerson(name: "Jordan Marchal"); jordan.opposed = true // l10n:ignore
+        model.people = ["Zoé Martin", "Émile Durand", "Léa Moreau", "Alice Bernard", "Marc Léandri", "Camille Marty", "Brice Amar"].map { name in // l10n:ignore
+            var person = VoicePerson(name: name)
+            if name.hasPrefix("L") || name.hasPrefix("É") { person.enrollmentRequestedAt = Date() } // l10n:ignore
+            return person
+        } + [jordan]
+        model.editingSpeakerID = unknown.id
+        render(SpeakerEditor().environmentObject(model), size: .init(width: 520, height: 470), to: directory.appendingPathComponent("studio-speaker.png"))
+        // Dozens of known people: the field filters them as the name is typed.
+        model.speakerName = "lea" // l10n:ignore
+        render(SpeakerEditor().environmentObject(model), size: .init(width: 520, height: 470), to: directory.appendingPathComponent("studio-speaker-search.png"))
     }
     /// A capture clock the snapshots set by hand.
     @MainActor private final class ManualClock { var time: TimeInterval = 0 }
@@ -126,7 +151,7 @@ import HWYDCore
         // Toasts come from their own model, so the other scenes show none.
         let toasts = AppModel(environment: .preview(preferences: preferences))
         toasts.selectedID = toasts.recordings.first?.id; toasts.activeTab = .summary
-        toasts.notifier.notify(.error(String(localized: "Synthèse : \(SummaryFailure.outputTruncated.localizedDescription)"),
+        toasts.notifier.notify(.error(String(localized: "Synthèse : \(AgentSummaryFailure.timedOut.localizedDescription)"),
                                       actions: [.perform(String(localized: "Réessayer")) {}, .navigate(String(localized: "Réglages"), to: .summarySettings)]))
         let sampleTitle = "Point produit" // l10n:ignore
         toasts.notifier.notify(.success(String(localized: "Synthèse prête : \(sampleTitle)"), actions: [.perform(String(localized: "Afficher")) {}]))
@@ -134,11 +159,18 @@ import HWYDCore
         toasts.notifier.notify(.info(String(localized: "Voix nommée \(sampleName) dans toute cette session.") + " " + String(localized: "Nommer une voix ne crée pas d’empreinte vocale.")))
         render(RootView().environmentObject(toasts), size: .init(width: 1080, height: 790), to: directory.appendingPathComponent("studio-toasts.png"))
         let previousSelection = model.selectedID
+        if let consentExample = model.recordings.first(where: { $0.recordingConsentExcerpt != nil }) {
+            _ = model.markConsentStampSeen(consentExample.id)
+            model.select(consentExample)
+            render(RootView().environmentObject(model), size: .init(width: 1080, height: 790), to: directory.appendingPathComponent("studio-recording-consent.png"))
+            model.playback.consentID = consentExample.id
+            model.playbackTime = 6.5
+            render(RootView().environmentObject(model), size: .init(width: 860, height: 720), to: directory.appendingPathComponent("studio-recording-consent-playing.png"))
+            model.playback.consentID = nil
+            model.playbackTime = 0
+        }
         model.requestNewSession(); model.newSessionKind = .meeting
         render(RootView().environmentObject(model), size: .init(width: 1080, height: 790), to: directory.appendingPathComponent("studio-new-session.png"))
-        model.newSessionConsentAt = Date()
-        render(RootView().environmentObject(model), size: .init(width: 1080, height: 790), to: directory.appendingPathComponent("studio-new-session-stamped.png"))
-        model.newSessionConsentAt = nil
         model.showNewSession = false; model.selectedID = previousSelection
         render(RootView().environmentObject(model), size: .init(width: 1080, height: 1500), to: directory.appendingPathComponent("studio-summary-full.png"))
         // Wide window: the outline appears beside the reading column.
@@ -167,8 +199,8 @@ import HWYDCore
         let transcribed = AppModel(environment: .preview(recordings: [pending], preferences: preferences))
         transcribed.selectedID = pending.id; transcribed.activeTab = .transcript
         render(RootView().environmentObject(transcribed), size: .init(width: 1080, height: 790), to: directory.appendingPathComponent("studio-asr.png"))
-        // The summary button explains why it is unavailable: a hosted provider without a key. Preview models never read the keychain.
-        transcribed.summarySettings.enabled = true; transcribed.summarySettings.select(.anthropic); transcribed.activeTab = .summary
+        // The summary button explains why it is unavailable: summaries are off.
+        transcribed.activeTab = .summary
         render(RootView().environmentObject(transcribed), size: .init(width: 1080, height: 790), to: directory.appendingPathComponent("studio-summary-unavailable.png"))
         // Summary tab of the user's own session with a voice left unidentified: before a summary,
         // then above an existing one; then a summary the transcript outgrew after a correction.
@@ -178,7 +210,7 @@ import HWYDCore
         if let unknown = corrected.speakers.first(where: { !$0.confirmed }) { try? corrected.renameSpeaker(unknown.id, to: "Léa") } // l10n:ignore
         for (item, name) in [(unsummarized, "studio-summary-voices-pending"), (reviewed, "studio-summary-voices"), (corrected, "studio-summary-stale")] {
             let summary = AppModel(environment: .preview(recordings: [item], preferences: preferences))
-            summary.summarySettings.enabled = true; summary.summarySettings.localModel = "fixture" // l10n:ignore
+            summary.summarySettings.enabled = true
             summary.selectedID = item.id; summary.activeTab = .summary
             render(RootView().environmentObject(summary), size: .init(width: 1080, height: 790), to: directory.appendingPathComponent(name + ".png"))
         }
@@ -227,9 +259,24 @@ import HWYDCore
         clock.time = 1122; capture.emit(.levels(mic: 0.65, system: 0.35))
         settle { model.elapsed == 1122 && model.micLevel == 0.65 }
         render(RootView().environmentObject(model), size: .init(width: 1080, height: 850), to: directory.appendingPathComponent("studio-capture.png"))
+        let renderOverlay = { (name: String, layout: RecordingOverlayLayout, end: EndConfirmation) in
+            let saved = model.recordingOverlay
+            model.recordingOverlay = layout
+            render(RecordingOverlayView(end: end).environmentObject(model), size: layout == .vertical ? .init(width: 120, height: 330) : .init(width: 340, height: 80),
+                   to: directory.appendingPathComponent(name))
+            model.recordingOverlay = saved
+        }
+        renderOverlay("studio-overlay.png", .horizontal, EndConfirmation())
+        renderOverlay("studio-overlay-vertical.png", .vertical, EndConfirmation())
+        let armed = EndConfirmation(clock: StillClock()) // never advanced: End stays armed
+        _ = armed.press()
+        renderOverlay("studio-overlay-end-armed.png", .horizontal, armed)
+        renderOverlay("studio-overlay-vertical-end-armed.png", .vertical, armed)
         model.toggleCapturePause()
         settle { model.isCapturePaused }
         render(RootView().environmentObject(model), size: .init(width: 1080, height: 850), to: directory.appendingPathComponent("studio-capture-paused.png"))
+        renderOverlay("studio-overlay-paused.png", .horizontal, EndConfirmation())
+        renderOverlay("studio-overlay-vertical-paused.png", .vertical, EndConfirmation())
         model.toggleCapturePause()
         settle { !model.isCapturePaused }
         render(NotepadWindow().environmentObject(model), size: .init(width: 500, height: 650), to: directory.appendingPathComponent("studio-notepad.png"))
@@ -250,7 +297,7 @@ import HWYDCore
         let prompt = InactivityPrompt(silence: 300, stopsAt: Date().addingTimeInterval(102))
         render(InactivityCallout(prompt: prompt).padding(24).background(Studio.background).environmentObject(model), size: .init(width: 620, height: 170),
                to: directory.appendingPathComponent("studio-capture-inactivity.png"))
-        render(SpeakerEditor().environmentObject(model), size: .init(width: 600, height: 360), to: directory.appendingPathComponent("studio-speaker.png"))
+        renderSpeakerEditor(preferences: preferences, into: directory)
         render(MenuContentView().environmentObject(model), size: .init(width: 340, height: 350), to: directory.appendingPathComponent("studio-menu.png"))
         model.calendar.enabled = true
         model.calendar.calendars = [.init(id: "preview", title: "Travail", account: "Google")] // l10n:ignore
@@ -270,11 +317,6 @@ import HWYDCore
         renderVoicePeople(preferences: preferences, to: directory.appendingPathComponent("studio-settings-voice-people.png"))
         model.settingsCategory = .summary
         render(RootView().environmentObject(model), size: .init(width: 860, height: 660), to: directory.appendingPathComponent("studio-settings-compact.png"))
-        // Preview models never read the keychain or persist this choice.
-        model.summarySettings.select(.anthropic)
-        render(RootView().environmentObject(model), size: .init(width: 1080, height: 790), to: directory.appendingPathComponent("studio-settings-summary-remote.png"))
-        model.summarySettings.select(.agent)
-        render(RootView().environmentObject(model), size: .init(width: 1080, height: 790), to: directory.appendingPathComponent("studio-settings-summary-agent.png"))
     }
     /// Synthetic voices as the post-processing leaves them: one suspected of holding two people, one
     /// merged into another, one too brief to name, one probable echo. Nothing is read or played.

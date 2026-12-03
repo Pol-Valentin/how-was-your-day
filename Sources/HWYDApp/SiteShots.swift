@@ -53,7 +53,6 @@ import HWYDCore
 
         let start = model(Library.sessions(meeting: meeting))
         start.requestNewSession(); start.newSessionKind = .meeting; start.newSessionTitle = "Design review"
-        start.newSessionConsentAt = Calendar.current.startOfDay(for: Date()).addingTimeInterval(9 * 3600 + 59 * 60)
         render(RootView().environmentObject(start), size: .init(width: 1080, height: 790), to: file("new-session"))
 
         renderCapture(meeting: meeting, others: Library.sessions(meeting: meeting).filter { $0.id != meeting.id }, preferences: preferences, into: directory)
@@ -82,7 +81,6 @@ import HWYDCore
         render(UpcomingMeetingsView(calendar: model.calendar).environmentObject(model), size: .init(width: 780, height: 210), to: directory.appendingPathComponent("calendar-upcoming.png"))
         model.calendar.enabled = false; model.calendar.upcoming = []
         model.showSettings = true; model.settingsCategory = .summary
-        model.summarySettings.select(.agent)
         render(RootView().environmentObject(model), size: .init(width: 1080, height: 790), to: directory.appendingPathComponent("settings-summary-agent.png"))
     }
 

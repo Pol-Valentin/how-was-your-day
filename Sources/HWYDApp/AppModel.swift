@@ -67,11 +67,17 @@ final class AppModel: ObservableObject {
     @Published var resumeCandidate: Recording?
     /// Sessions whose transcription a resume cancelled: the run that ends is silent, whenever it ends.
     private var transcriptionsCancelledByResume: Set<UUID> = []
-    @Published var mcpWritesEnabled = false
     @Published var exportDirectory = ""
+    /// Where each agent stands with HWYD's read-only MCP server, by agent id. Read when shown and
+    /// whenever the app becomes active, for instance back from the agent's own confirmation.
+    @Published private(set) var agentAccessStates: [String: AgentAccessState] = [:]
+    /// Agents whose access was asked here and not confirmed in the agent yet.
+    @Published private(set) var agentAccessPending: Set<String> = []
+    /// Agents being configured right now (their tool runs).
+    @Published private(set) var agentAccessWorking: Set<String> = []
+    private var agentAccessRefresh: Task<Void, Never>?
+    private var activation: AnyCancellable?
     @Published var people: [VoicePerson] = []
-    /// Confirmed voice waiting for the user to confirm its enrollment.
-    @Published var enrollmentCandidateID: UUID?
     /// What each session added to a person's voice print, loaded on demand in the settings.
     @Published var voiceContributions: [UUID: [VoiceContribution]] = [:]
     /// Voice prints of known people, served by the pipeline helper in the app.
@@ -145,29 +151,9 @@ final class AppModel: ObservableObject {
     @Published var newSessionLanguage = SpeechLanguage.automatic
     /// UID of the microphone chosen on the setup screen; nil follows the system default input.
     @Published var newSessionMicrophone: String?
-    /// When the user declared, on the setup screen or in the menu, that the people present were told
-    /// and agree. Asked again for every session, never remembered.
-    @Published var newSessionConsentAt: Date?
-    /// The kind records other people and they are not declared informed yet: the start button
-    /// declares first, then starts on the next press.
-    var newSessionNeedsConsent: Bool { newSessionKind.involvesOthers && newSessionConsentAt == nil }
-    var newSessionCanStart: Bool { !isStarting && !newSessionNeedsConsent }
-    /// Declares, at this time, that the people present are informed and agree.
-    func declareNewSessionConsent() {
-        if newSessionNeedsConsent { newSessionConsentAt = Date() }
-    }
-    /// The start button's two steps: declare when needed, start otherwise.
-    @discardableResult
-    func advanceNewSession() -> Task<Void, Never> {
-        if newSessionNeedsConsent { declareNewSessionConsent(); return Task {} }
-        return startNewSession()
-    }
-    /// Starts the session set up on the setup screen, once it can start.
     @discardableResult
     func startNewSession() -> Task<Void, Never> {
-        guard newSessionCanStart else { return Task {} }
-        return startCapture(kind: newSessionKind, title: newSessionTitle, language: newSessionLanguage, microphone: newSessionMicrophone,
-                     consentAnnouncedAt: newSessionKind.involvesOthers ? newSessionConsentAt : nil)
+        startCapture(kind: newSessionKind, title: newSessionTitle, language: newSessionLanguage, microphone: newSessionMicrophone)
     }
     /// The inputs the setup screen offers, from the workspace's capture.
     @Published private(set) var setupMicrophones = MicrophoneList()
@@ -187,6 +173,11 @@ final class AppModel: ObservableObject {
     @Published var conversationDetection = true {
         didSet { workspace.settings.set(conversationDetection, for: .conversationDetection); updateConversationDetection() }
     }
+    @Published var recordingOverlay = RecordingOverlayLayout.hidden {
+        didSet { workspace.settings.set(recordingOverlay, for: .recordingOverlay) }
+    }
+    private(set) lazy var showsRecordingOverlay: AnyPublisher<Bool, Never> =
+        $activeCaptureID.combineLatest($recordingOverlay).map { capture, layout in layout != .hidden && capture != nil }.removeDuplicates().eraseToAnyPublisher()
     /// One locale per language, as reported by Apple Speech on this Mac.
     @Published var installedSpeechLocales: [String] = []
     @Published var supportedSpeechLocales: [String] = []
@@ -299,6 +290,7 @@ final class AppModel: ObservableObject {
         toastCenter = environment.toasts; notifier = environment.notifier ?? environment.toasts
         let preferences = environment.preferences
         workspace = environment.startsWithExamples ? environment.examples() : environment.user
+        if environment.startsWithExamples { people = DemoContent.people() }
         systemNotifications = SystemNotifications(allowed: environment.usesSystem)
         microphoneAlerts = MicrophoneAlerts(notifications: systemNotifications)
         inactivityAlerts = InactivityAlerts(notifications: systemNotifications)
@@ -314,6 +306,7 @@ final class AppModel: ObservableObject {
         diarizationEnabled = preferences.value(.diarizationEnabled)
         inactivityStop = preferences.value(.inactivityStop)
         conversationDetection = preferences.value(.conversationDetection)
+        recordingOverlay = preferences.value(.recordingOverlay)
         if let data = preferences.value(.recordingShortcut) {
             recordingShortcut = data.isEmpty ? nil : (try? JSONDecoder().decode(RecordingShortcut.self, from: data)) ?? .standard
         }
@@ -330,6 +323,9 @@ final class AppModel: ObservableObject {
         }
         onboardingChanges = onboarding.objectWillChange.sink { [weak self] _ in
             MainActor.assumeIsolated { self?.objectWillChange.send() }
+        }
+        activation = NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification).sink { [weak self] _ in
+            MainActor.assumeIsolated { self?.refreshAgentAccess() }
         }
         let coordinator = coordinator
         if environment.user.store != nil {
@@ -406,7 +402,6 @@ final class AppModel: ObservableObject {
         do {
             let count = try await library.load()
             people = try await store.people()
-            mcpWritesEnabled = try await store.mcpWritesEnabled()
             exportDirectory = try await store.exportDirectory()?.path ?? ""
             // A transcription the app quit during cannot resume.
             for item in recordings where item.transcriptState == .pending {
@@ -441,6 +436,9 @@ final class AppModel: ObservableObject {
     }
     private func use(_ next: Workspace) {
         workspace = next
+        // The examples know fictional people only; the user's come back with `load()`.
+        people = next.isExamples ? DemoContent.people() : []
+        voiceContributions = [:]
         updateConversationDetection()
         followSetupMicrophones()
         // Summary settings changed among the examples are neither saved nor checked against the keychain.
@@ -485,36 +483,39 @@ final class AppModel: ObservableObject {
     func beginSpeakerEdit(_ speaker: Speaker) { editingSpeakerID = speaker.id; speakerName = speaker.confirmed || speaker.proposedIdentity != nil ? speaker.label : "" }
     /// Names the voice if needed, then adds a sample of it to the person's voice print. The
     /// channel follows the voice's track. Only an explicit request from the user leads here.
-    func rememberSpeaker(name: String, speakerID: UUID) {
-        guard let id = selectedID, !voiceEditingLocked, var item = selected,
+    func rememberSpeaker(name: String, speakerID: UUID, personID: UUID? = nil) {
+        guard !isDemoMode, let id = selectedID, !voiceEditingLocked, var item = selected,
               let speaker = item.speakers.first(where: { $0.id == speakerID }) else { return }
+        let targetID = personID ?? speaker.personID
         let person: VoicePerson
-        do throws(EnrollmentRefusal) { person = try EnrollVoice.person(named: name, for: speaker, among: people) } catch {
-            notifier.notify(.enrollmentRefused(error)); return
+        do {
+            if let targetID, let target = people.first(where: { $0.id == targetID }), target.name == name {
+                if target.opposed { throw EnrollmentRefusal.opposed(target) }
+                person = target
+                if !speaker.confirmed || speaker.personID != target.id { try item.linkSpeaker(speakerID, to: target) }
+            } else {
+                guard personID == nil else { return }
+                person = try EnrollVoice.person(named: name, for: speaker, among: people)
+                if !speaker.confirmed || speaker.label != person.name { try item.renameSpeaker(speakerID, to: person.name) }
+            }
+        } catch let refusal as EnrollmentRefusal {
+            notifier.notify(.enrollmentRefused(refusal)); return
+        } catch {
+            notifier.notify(.error(error.localizedDescription)); return
         }
-        let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !(speaker.confirmed && speaker.label == name) {
-            do { try item.renameSpeaker(speakerID, to: name); update(id) { $0 = item } } catch { notifier.notify(.error(error.localizedDescription)); return }
-        }
+        if item.transcriptVersion != selected?.transcriptVersion { update(id) { $0 = item } }
         editingSpeakerID = nil
-        enrollVoice(speakerID, named: name, as: person, in: id)
+        enrollVoice(speakerID, named: person.name, as: person, in: id)
     }
-    /// Asks for confirmation before memorizing an already named voice.
-    func requestEnrollment(_ speakerID: UUID) { enrollmentCandidateID = speakerID }
-    func confirmEnrollment() {
-        guard let speakerID = enrollmentCandidateID, let speaker = selected?.speakers.first(where: { $0.id == speakerID }) else { return }
-        enrollmentCandidateID = nil
-        rememberSpeaker(name: speaker.label, speakerID: speakerID)
-    }
-    func confirmSpeaker() {
+    func confirmSpeaker(personID: UUID? = nil) {
         guard selectedID != processingID, let speakerID = editingSpeakerID else { return }
-        let name = speakerName.trimmingCharacters(in: .whitespacesAndNewlines), people = self.people
+        // The name of a known person links the voice to that person (a proposal is then
+        // confirmed); a new name only renames.
+        let typed = speakerName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let person = personID.flatMap { id in people.first { $0.id == id } } ?? PeopleSearch.exact(typed, in: people)
+        let name = person?.name ?? typed
         let applied = editVoices({ _ in String(localized: "Voix nommée \(name) dans toute cette session.") }) { item in
-            // Keeping the proposed person's name confirms the proposal; another name only renames.
-            let proposal = item.speakers.first { $0.id == speakerID }?.proposedIdentity
-            if let proposal, let person = people.first(where: { $0.id == proposal.personID && $0.recognitionEnabled }), person.name == name {
-                try item.linkSpeaker(speakerID, to: person)
-            } else { try item.renameSpeaker(speakerID, to: name) }
+            if let person { try item.linkSpeaker(speakerID, to: person) } else { try item.renameSpeaker(speakerID, to: name) }
         }
         if applied { editingSpeakerID = nil }
     }
@@ -588,7 +589,7 @@ final class AppModel: ObservableObject {
     func requestNewSession() {
         if let active = activeCapture { select(active); showWindow?(); return }
         showSettings = false; stopPlayback(); selectedID = nil
-        newSessionTitle = ""; newSessionLanguage = SpeechLanguage.automatic; newSessionConsentAt = nil
+        newSessionTitle = ""; newSessionLanguage = SpeechLanguage.automatic
         newSessionMicrophone = captureSession.preferredMicrophone(in: workspace.capture.microphones.current)
         showNewSession = true
         refreshSpeechLanguages(); showWindow?()
@@ -881,7 +882,7 @@ final class AppModel: ObservableObject {
     private func tickPlayback() {
         guard isPlaying else { return }
         playbackTime = player.position
-        if player.playlistFinished || playbackTime >= (selected?.duration ?? 0) { stopPlayback() }
+        if player.finished || playbackTime >= (selected?.duration ?? 0) { stopPlayback() }
         updatePlaybackFocus()
     }
     /// Starts the playhead clock; `stopPlayback()` stops it.
@@ -889,7 +890,7 @@ final class AppModel: ObservableObject {
         if playbackClock == nil { playbackClock = repeating { [weak self] in self?.tickPlayback() } }
     }
     func isTrackAudible(_ source: AudioSource) -> Bool {
-        !mutedTracks.contains(source) && (soloTracks.isEmpty || soloTracks.contains(source))
+        playback.consentID != nil || (!mutedTracks.contains(source) && (soloTracks.isEmpty || soloTracks.contains(source)))
     }
     func toggleMute(_ source: AudioSource) {
         if !mutedTracks.insert(source).inserted { mutedTracks.remove(source) }
@@ -903,27 +904,43 @@ final class AppModel: ObservableObject {
         for source in [AudioSource.mic, .system] { player.setAudible(source, isTrackAudible(source)) }
     }
     func togglePlayback() {
+        if playback.consentID != nil { play(at: player.position); return }
         if isPlaying { playbackTime = player.position; stopPlayback(); return }
         play(at: playbackTime >= (selected?.duration ?? 0) ? 0 : playbackTime)
     }
     func seekPlayback(to time: Double) {
-        let resume = isPlaying
+        let resume = isPlaying && playback.consentID == nil
         stopPlayback(); playbackTime = min(max(0, time), selected?.duration ?? 0)
         if resume { play(at: playbackTime) } else { updatePlaybackFocus() }
     }
-    func play(at time: Double) {
+    /// One appearance per session, tracked locally alongside other UI preferences.
+    func markConsentStampSeen(_ id: UUID) -> Bool {
+        let stored = workspace.settings.value(.seenConsentStamps)
+        guard !stored.contains(id.uuidString) else { return false }
+        workspace.settings.set(stored + [id.uuidString], for: .seenConsentStamps)
+        return true
+    }
+    func toggleRecordingConsentPlayback() {
+        guard let item = selected else { return }
+        if playback.consentID == item.id { playbackTime = player.position; stopPlayback(); return }
+        guard let excerpt = item.recordingConsentExcerpt, item.hasRecordingConsentAudio else { return }
+        play(at: excerpt.lowerBound, endingAt: excerpt.upperBound)
+        if isPlaying { playback.consentID = item.id }
+    }
+    func play(at time: Double, endingAt: Double? = nil) {
         guard let item = selected, let audio, !item.audioChunks.isEmpty else {
             notifier.notify(.info(String(localized: "Aucun fichier audio disponible pour cette session."))); return
         }
         stopPlayback()
         do {
             playbackTime = min(max(0, time), item.duration)
-            try player.start(chunks: item.audioChunks, audio: audio, at: playbackTime, duration: item.duration)
-            applyTrackMix(); isPlaying = true; playback.generation += 1; updatePlaybackFocus(); startPlaybackClock()
+            try player.start(chunks: item.audioChunks, audio: audio, at: playbackTime, duration: endingAt ?? item.duration)
+            if endingAt == nil { applyTrackMix() }
+            isPlaying = true; playback.generation += 1; updatePlaybackFocus(); startPlaybackClock()
         } catch { notifier.notify(.error(String(localized: "Lecture impossible : \(error.localizedDescription)"))) }
     }
     func stopPlayback() {
-        player.stop(); isPlaying = false; playback.voiceID = nil
+        player.stop(); isPlaying = false; playback.voiceID = nil; playback.consentID = nil
         playbackClock?.invalidate(); playbackClock = nil
     }
     func loadWaveforms(for item: Recording) async {
@@ -982,8 +999,12 @@ final class AppModel: ObservableObject {
         people = result.people
         switch result.contributions {
         case .read(let personID, let sources)?: voiceContributions[personID] = sources
-        case .cleared(let personID)?: voiceContributions[personID] = nil
-        case .withdrawn(let personID, let source)?: voiceContributions[personID]?.removeAll { $0.recordingID == source }
+        case .cleared(let personID)?:
+            voiceContributions[personID] = nil
+            for item in recordings where item.speakers.contains(where: { $0.personID == personID && $0.memorized }) { update(item.id) { $0.forgetMemorized(personID: personID) } }
+        case .withdrawn(let personID, let source)?:
+            voiceContributions[personID]?.removeAll { $0.recordingID == source }
+            if let source, recordings.contains(where: { $0.id == source }) { update(source) { $0.forgetMemorized(personID: personID) } }
         case nil: break
         }
         if let notice = UserNotice.voice(result.outcome) { notifier.notify(notice) }
@@ -991,8 +1012,9 @@ final class AppModel: ObservableObject {
     /// Memorizes a voice of a session under `name`. The job waits its turn if other work runs, and
     /// reads the voice again when it starts.
     private func enrollVoice(_ speakerID: UUID, named name: String, as person: VoicePerson, in session: UUID) {
+        let knownID = people.contains { $0.id == person.id } ? person.id : nil
         runVoiceRequest(.enrollment(session: session, person: person.id)) { requests, library in
-            try await requests.enroll(named: name, speakerID: speakerID, session: session, library: library)
+            try await requests.enroll(named: name, speakerID: speakerID, session: session, library: library, matching: knownID)
         }
     }
     /// Proposes a known person for the unconfirmed voices of the selected session.
@@ -1167,12 +1189,41 @@ final class AppModel: ObservableObject {
             }
         }
     }
-    func setMCPWrites(_ enabled: Bool) {
-        guard let store else { return }
-        Task {
-            do { try await store.setMCPWritesEnabled(enabled); mcpWritesEnabled = enabled }
-            catch { notifier.notify(.error(error.localizedDescription)) }
+    var agentAccess: [any AgentAccess] { environment.agentAccess }
+    /// Reads every agent's state again; a read already under way is replaced.
+    @discardableResult func refreshAgentAccess() -> Task<Void, Never> {
+        agentAccessRefresh?.cancel()
+        let task = Task { [weak self] in
+            guard let self else { return }
+            for agent in agentAccess {
+                let state = await agent.state()
+                if Task.isCancelled { return }
+                if agentAccessStates[agent.id] != state { agentAccessStates[agent.id] = state }
+                if state != .available { agentAccessPending.remove(agent.id) }
+            }
         }
+        agentAccessRefresh = task
+        return task
+    }
+    /// Gives an agent access, or repairs it; the agent may ask the user to confirm on its side.
+    @discardableResult func grantAgentAccess(_ id: String) -> Task<Void, Never>? {
+        guard let agent = agentAccess.first(where: { $0.id == id }), !agentAccessWorking.contains(id) else { return nil }
+        agentAccessWorking.insert(id)
+        return Task { [weak self] in
+            do {
+                try await agent.grant()
+                if agent.confirmsInAgent { self?.agentAccessPending.insert(id) }
+                else { self?.notifier.notify(.success(String(localized: "\(agent.name) a accès à vos sessions. Ouvrez une nouvelle session pour qu’il les voie."))) }
+            } catch { self?.notifier.notify(.error(error.localizedDescription)) }
+            self?.agentAccessWorking.remove(id)
+            await self?.refreshAgentAccess().value
+        }
+    }
+    /// The MCP configuration for agents HWYD does not set up itself, on the pasteboard.
+    func copyMCPConfiguration(to pasteboard: NSPasteboard = .general) {
+        pasteboard.clearContents()
+        pasteboard.setString(MCPClientConfiguration.json(helper: helpers.mcp), forType: .string)
+        notifier.notify(.info(String(localized: "Configuration MCP copiée.")))
     }
     func chooseExportDirectory() {
         guard let store else { return }
@@ -1215,6 +1266,10 @@ final class AppModel: ObservableObject {
         guard await coordinator.snapshot.jobs(for: item.id).isEmpty else { notifier.notify(.refusal(.sessionInUse)); return }
         do {
             let removal = try await sessionLibrary.remove(item.id)
+            let seen = workspace.settings.value(.seenConsentStamps)
+            if seen.contains(item.id.uuidString) {
+                workspace.settings.set(seen.filter { $0 != item.id.uuidString }, for: .seenConsentStamps)
+            }
             if selectedID == item.id { selectedID = nil }
             if let files = removal.files, !files.isComplete { reportLeftoverFiles(files) }
         } catch { notifier.notify(.error(error.localizedDescription)) }
