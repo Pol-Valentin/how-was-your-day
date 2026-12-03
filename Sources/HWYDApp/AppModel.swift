@@ -258,8 +258,15 @@ final class AppModel: ObservableObject {
     func recordProposedConversation(reveal: Bool) {
         if activeCaptureID == nil, !isStarting { startCapture(kind: newSessionKind, reveal: reveal) }
     }
+    /// Never proposes `app` again; the list is corrected in the settings.
+    func ignoreConversationApp(_ app: ConversationApp) {
+        if !ignoredConversationApps.contains(app.id) { ignoredConversationApps.append(app.id) }
+    }
     /// Never among the examples.
-    private func updateConversationDetection() { conversations.isEnabled = conversationDetection && !isDemoMode }
+    private func updateConversationDetection() {
+        conversations.ignored = Set(ignoredConversationApps)
+        conversations.isEnabled = conversationDetection && !isDemoMode
+    }
     /// Starts a session with the last chosen kind and the default language, or ends the running one.
     /// The window stays where it is: the shortcut is meant to be used from another application.
     func toggleRecordingFromShortcut() {
@@ -291,6 +298,10 @@ final class AppModel: ObservableObject {
     /// Proposes recording when another application holds the microphone.
     @Published var conversationDetection = true {
         didSet { workspace.settings.set(conversationDetection, for: .conversationDetection); updateConversationDetection() }
+    }
+    /// Identifiers of the applications whose conversations are never proposed.
+    @Published var ignoredConversationApps: [String] = [] {
+        didSet { workspace.settings.set(ignoredConversationApps, for: .ignoredConversationApps); updateConversationDetection() }
     }
     @Published var recordingOverlay = RecordingOverlayLayout.hidden {
         didSet { workspace.settings.set(recordingOverlay, for: .recordingOverlay) }
@@ -426,6 +437,7 @@ final class AppModel: ObservableObject {
         inactivityStop = preferences.value(.inactivityStop)
         audioRetention = preferences.value(.audioRetention)
         conversationDetection = preferences.value(.conversationDetection)
+        ignoredConversationApps = preferences.value(.ignoredConversationApps)
         recordingOverlay = preferences.value(.recordingOverlay)
         if let data = preferences.value(.recordingShortcut) {
             recordingShortcut = data.isEmpty ? nil : (try? JSONDecoder().decode(RecordingShortcut.self, from: data)) ?? .standard
@@ -483,7 +495,7 @@ final class AppModel: ObservableObject {
         ]
         microphoneAlerts.follow(captureSession) { [weak self] in self?.showWindow?() }
         inactivityAlerts.follow(captureSession) { [weak self] in self?.showWindow?() }
-        conversationAlerts.follow(conversations) { [weak self] in self?.recordProposedConversation(reveal: $0) }
+        conversationAlerts.follow(conversations) { [weak self] in self?.recordProposedConversation(reveal: $0) } ignore: { [weak self] in self?.ignoreConversationApp($0) }
         followSetupMicrophones()
         captureSession.onEnd = { [weak self] in self?.showCaptureEnd($0) }
         if environment.user.store != nil {

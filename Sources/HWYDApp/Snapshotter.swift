@@ -452,6 +452,7 @@ private typealias StillClock = ManualClock
             .init(rank: 0, title: String(localized: "7 derniers jours"), bytes: 2_100_000_000), .init(rank: 1, title: String(localized: "8 à 30 jours"), bytes: 6_800_000_000),
             .init(rank: 2, title: String(localized: "31 à 90 jours"), bytes: 9_300_000_000), .init(rank: 3, title: String(localized: "Plus de 90 jours"), bytes: 15_500_000_000)],
             retained: retainedAudio)
+        model.ignoredConversationApps = ["com.apple.Safari"]
         for category in SettingsCategory.allCases {
             model.settingsCategory = category
             render(RootView().environmentObject(model), size: .init(width: 1080, height: 790), to: directory.appendingPathComponent("studio-settings-\(category.id == SettingsCategory.general.id ? "general" : String(describing: category)).png"))

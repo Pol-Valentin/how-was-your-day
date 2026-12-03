@@ -1765,6 +1765,22 @@
         }
       }
     },
+    "App ignorée : son micro ne déclenche aucune proposition.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignored app: its microphone triggers no offer."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App ignorée : son micro ne déclenche aucune proposition."
+          }
+        }
+      }
+    },
     "Apparence": {
       "localizations": {
         "en": {
@@ -6005,6 +6021,22 @@
         }
       }
     },
+    "Ignorer cette app": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignore this app"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignorer cette app"
+          }
+        }
+      }
+    },
     "Ignorer cette voix": {
       "localizations": {
         "en": {
@@ -8673,6 +8705,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mémorisation de la voix de %@ annulée : son empreinte est modifiée."
+          }
+        }
+      }
+    },
+    "Ne plus ignorer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop ignoring"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne plus ignorer"
           }
         }
       }

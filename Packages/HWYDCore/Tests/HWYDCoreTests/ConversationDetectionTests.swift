@@ -258,6 +258,49 @@ final class ConversationDetectorTests: XCTestCase {
         XCTAssertEqual(detector.proposal?.app, gather)
     }
 
+    func testIgnoredAppIsNeverProposed() {
+        let detector = detector()
+        detector.ignored = [handy.id]
+        activity.report([microphone(handy)])
+        XCTAssertEqual(activity.attention, .changes, "Nothing to follow")
+        time += 8
+        activity.report([microphone(handy), microphone(gather)])
+        XCTAssertNil(detector.proposal)
+        time += 8
+        activity.report([microphone(handy), microphone(gather)])
+        XCTAssertEqual(detector.proposal?.app, gather)
+    }
+
+    func testIgnoringTheProposedAppWithdrawsTheProposal() {
+        let detector = detector()
+        activity.report([microphone(gather)])
+        time += 8
+        activity.report([microphone(gather)])
+        detector.ignored = [gather.id]
+        XCTAssertNil(detector.proposal)
+        XCTAssertEqual(activity.attention, .changes)
+    }
+
+    func testAppNoLongerIgnoredIsProposedOnceItHeldTheMicrophone() {
+        let detector = detector()
+        detector.ignored = [gather.id]
+        activity.report([microphone(gather)])
+        time += 30
+        detector.ignored = []
+        XCTAssertNil(detector.proposal, "The eight seconds count from the moment the app is looked at")
+        time += 8
+        activity.report([microphone(gather)])
+        XCTAssertEqual(detector.proposal?.app, gather)
+    }
+
+    func testIgnoredAppThatPlaysIsNotRead() {
+        let detector = detector()
+        detector.ignored = [chrome.id]
+        activity.report([sound(chrome)])
+        XCTAssertEqual(activity.attention, .changes)
+        XCTAssertNil(detector.proposal)
+    }
+
     func testLooksNowAndThenWhileAnAppOnlyPlays() {
         let detector = detector()
         activity.report([sound(chrome)])
