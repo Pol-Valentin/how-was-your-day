@@ -21,6 +21,12 @@ final class ConversationAppTests: XCTestCase {
         XCTAssertEqual(ConversationApp.bundlePath(ofExecutable: "/Applications/Handy.app/Contents/MacOS/handy"), "/Applications/Handy.app")
     }
 
+    func testServiceReadsTheMicrophoneForAnotherProcess() {
+        XCTAssertTrue(ConversationApp.isService(executable: "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU"))
+        XCTAssertFalse(ConversationApp.isService(executable: "/usr/bin/afplay"), "A tool run from a terminal is not the terminal's conversation")
+        XCTAssertFalse(ConversationApp.isService(executable: "/usr/libexec/avconferenced"))
+    }
+
     func testCommandLineToolHasNoApp() {
         XCTAssertNil(ConversationApp.bundlePath(ofExecutable: "/usr/bin/afplay"))
         XCTAssertNil(ConversationApp.bundlePath(ofExecutable: "/System/Library/PrivateFrameworks/CoreSpeech.framework/corespeechd"))
@@ -28,7 +34,7 @@ final class ConversationAppTests: XCTestCase {
 }
 
 final class ConversationStartWatchTests: XCTestCase {
-    private var watch = ConversationStartWatch(policy: ConversationStartPolicy(settle: 8, release: 60))
+    private var watch = ConversationStartWatch(policy: ConversationStartPolicy(settle: 8, release: 60, listening: 600))
 
     func testMicrophoneHeldLongEnoughIsProposed() {
         XCTAssertNil(watch.observe([microphone(gather)], capturing: false, now: 0))
@@ -96,6 +102,29 @@ final class ConversationStartWatchTests: XCTestCase {
         XCTAssertNil(watch.observe([microphone(gather)], capturing: false, now: 208), "The app never went quiet: same conversation")
     }
 
+    func testAppThatKeepsPlayingLongAfterTheMicrophoneStartsANewConversation() {
+        _ = watch.observe([microphone(chrome)], capturing: false, now: 0)
+        _ = watch.observe([microphone(chrome)], capturing: false, now: 8)
+        watch.dismiss()
+        _ = watch.observe([sound(chrome)], capturing: false, now: 10)
+        XCTAssertTrue(watch.observe([sound(chrome)], capturing: false, now: 609) == nil && watch.isTracking, "Muted for less than ten minutes: same conversation")
+        XCTAssertNil(watch.observe([sound(chrome)], capturing: false, now: 610))
+        XCTAssertFalse(watch.isTracking, "Ten minutes of playing without the microphone: the call is over")
+        XCTAssertNil(watch.observe([microphone(chrome), sound(chrome)], capturing: false, now: 14_000))
+        XCTAssertEqual(watch.observe([microphone(chrome), sound(chrome)], capturing: false, now: 14_008), chrome)
+    }
+
+    func testUnmutingRestartsTheListeningAllowance() {
+        _ = watch.observe([microphone(gather)], capturing: false, now: 0)
+        _ = watch.observe([microphone(gather)], capturing: false, now: 8)
+        watch.dismiss()
+        _ = watch.observe([sound(gather)], capturing: false, now: 10)
+        _ = watch.observe([microphone(gather)], capturing: false, now: 500)
+        _ = watch.observe([sound(gather)], capturing: false, now: 510)
+        XCTAssertNil(watch.observe([microphone(gather)], capturing: false, now: 1_000))
+        XCTAssertNil(watch.observe([microphone(gather)], capturing: false, now: 1_008), "Never ten minutes in a row without the microphone")
+    }
+
     func testNothingIsProposedDuringACapture() {
         XCTAssertNil(watch.observe([microphone(gather)], capturing: true, now: 0))
         XCTAssertNil(watch.observe([microphone(gather)], capturing: true, now: 30))
@@ -147,7 +176,7 @@ final class ConversationDetectorTests: XCTestCase {
     private let activity = FixedAudioActivity()
 
     private func detector() -> ConversationDetector {
-        ConversationDetector(activity: activity, policy: ConversationStartPolicy(settle: 8, release: 60), now: { [unowned self] in time })
+        ConversationDetector(activity: activity, policy: ConversationStartPolicy(settle: 8, release: 60, listening: 600), now: { [unowned self] in time })
     }
 
     func testProposesTheAppHoldingTheMicrophone() {
@@ -229,13 +258,26 @@ final class ConversationDetectorTests: XCTestCase {
         XCTAssertEqual(detector.proposal?.app, gather)
     }
 
-    func testWatchesCloselyWhileAnAppPlays() {
+    func testLooksNowAndThenWhileAnAppOnlyPlays() {
         let detector = detector()
         activity.report([sound(chrome)])
-        XCTAssertEqual(activity.attention, .closely, "A playing app that opens the microphone is not reported")
+        XCTAssertEqual(activity.attention, .occasionally, "A playing app that opens the microphone may not be reported")
         XCTAssertNil(detector.proposal)
         activity.report([])
         XCTAssertEqual(activity.attention, .changes)
+    }
+
+    func testStopsWatchingCloselyOnceTheCallIsOverAndTheAppStillPlays() {
+        let detector = detector()
+        activity.report([microphone(chrome)])
+        time += 8
+        activity.report([microphone(chrome)])
+        detector.answer()
+        activity.report([sound(chrome)])
+        XCTAssertEqual(activity.attention, .closely)
+        time += 600
+        activity.report([sound(chrome)])
+        XCTAssertEqual(activity.attention, .occasionally)
     }
 
     func testStopsWatchingCloselyOnceEveryAppIsQuiet() {

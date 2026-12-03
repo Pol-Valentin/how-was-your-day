@@ -8,8 +8,9 @@ import HWYDCore
 /// Never opens a device. Core Audio reports a process that starts or stops audio altogether
 /// (`kAudioProcessPropertyIsRunning`) and nothing when it releases the microphone while it keeps
 /// playing: `kAudioProcessPropertyIsRunningInput` and `IsRunningOutput` have no notification
-/// (measured with a probe, November 2026). Hence the reading every two seconds while attending
-/// closely (a conversation is followed, or an application plays), and none otherwise. The HAL is read on a queue of its own, never on the main thread.
+/// (measured with a probe, November 2026). Hence the reading every two seconds while a conversation
+/// is followed, every ten seconds while an application only plays, and none otherwise. The HAL is
+/// read on a queue of its own, never on the main thread.
 @MainActor final class CoreAudioActivity: AudioActivity {
     private let subject = PassthroughSubject<[AppAudioActivity], Never>()
     private let reader = Reader()
@@ -43,9 +44,9 @@ import HWYDCore
                 self.attention = attention; self.deliver = deliver
                 timer?.cancel(); timer = nil
                 guard attention != .off else { stop(); return }
-                if attention == .closely {
+                if let every = attention.interval {
                     let timer = DispatchSource.makeTimerSource(queue: queue)
-                    timer.schedule(deadline: .now() + 2, repeating: 2, leeway: .milliseconds(500))
+                    timer.schedule(deadline: .now() + .seconds(every), repeating: .seconds(every), leeway: .milliseconds(every * 250))
                     timer.setEventHandler { [weak self] in self?.read() }
                     timer.resume()
                     self.timer = timer
@@ -93,10 +94,19 @@ import HWYDCore
             apps[object] = .some(app)
             return app
         }
-        private static func app(of pid: pid_t) -> ConversationApp? {
+        /// The process the system holds responsible for a service: Safari for the WebKit service
+        /// that reads the microphone for it. Not a public symbol, hence looked up and optional.
+        private static let responsible = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "responsibility_get_pid_responsible_for_pid")
+            .map { unsafeBitCast($0, to: (@convention(c) (pid_t) -> pid_t).self) }
+        private static func executable(of pid: pid_t) -> String? {
             var buffer = [CChar](repeating: 0, count: 4 * Int(MAXPATHLEN))
-            guard proc_pidpath(pid, &buffer, UInt32(buffer.count)) > 0,
-                  let path = ConversationApp.bundlePath(ofExecutable: String(cString: buffer)), let bundle = Bundle(path: path) else { return nil }
+            return proc_pidpath(pid, &buffer, UInt32(buffer.count)) > 0 ? String(cString: buffer) : nil
+        }
+        private static func app(of pid: pid_t) -> ConversationApp? {
+            guard var executable = executable(of: pid) else { return nil }
+            if ConversationApp.bundlePath(ofExecutable: executable) == nil, ConversationApp.isService(executable: executable),
+               let owner = responsible?(pid), owner > 0, owner != getpid(), let path = Self.executable(of: owner) { executable = path }
+            guard let path = ConversationApp.bundlePath(ofExecutable: executable), let bundle = Bundle(path: path) else { return nil }
             let name = bundle.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? bundle.object(forInfoDictionaryKey: "CFBundleName") as? String
                 ?? URL(fileURLWithPath: path).deletingPathExtension().lastPathComponent
             return ConversationApp(id: bundle.bundleIdentifier ?? path, name: name)
