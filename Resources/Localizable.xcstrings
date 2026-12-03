@@ -1445,22 +1445,6 @@
         }
       }
     },
-    "Agents et exports": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Agents and exports"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Agents et exports"
-          }
-        }
-      }
-    },
     "Aide": {
       "localizations": {
         "en": {
@@ -2129,22 +2113,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aujourd’hui"
-          }
-        }
-      }
-    },
-    "Autoriser les agents à modifier notes et noms": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Allow agents to edit notes and names"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Autoriser les agents à modifier notes et noms"
           }
         }
       }
@@ -7157,22 +7125,6 @@
         }
       }
     },
-    "MCP reste en lecture seule par défaut. Les écritures exigent aussi --allow-write au lancement du serveur.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MCP is read-only by default. Writes also require --allow-write when the server starts."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MCP reste en lecture seule par défaut. Les écritures exigent aussi --allow-write au lancement du serveur."
-          }
-        }
-      }
-    },
     "Markdown…": {
       "localizations": {
         "en": {
@@ -8529,6 +8481,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Prévenir"
+          }
+        }
+      }
+    },
+    "Publication": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Publishing"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Publication"
           }
         }
       }
