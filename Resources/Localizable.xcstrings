@@ -4261,6 +4261,22 @@
         }
       }
     },
+    "Enregistrement arrêté : l’appel dans %@ semble terminé.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recording stopped: the call in %@ seems over."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrement arrêté : l’appel dans %@ semble terminé."
+          }
+        }
+      }
+    },
     "Enregistrement arrêté : personne n’a parlé pendant %lld min.": {
       "localizations": {
         "en": {
@@ -6821,6 +6837,54 @@
         }
       }
     },
+    "L’appel dans %@ semble terminé. Arrêt dans %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The call in %@ seems over. Stopping in %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’appel dans %@ semble terminé. Arrêt dans %@."
+          }
+        }
+      }
+    },
+    "L’appel dans %@ semble terminé. L’audio et les notes sont conservés.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The call in %@ seems over. Audio and notes are kept."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’appel dans %@ semble terminé. L’audio et les notes sont conservés."
+          }
+        }
+      }
+    },
+    "L’appel dans %@ semble terminé. Sans réponse, l’enregistrement s’arrête à %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The call in %@ seems over. Without an answer, recording stops at %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’appel dans %@ semble terminé. Sans réponse, l’enregistrement s’arrête à %@."
+          }
+        }
+      }
+    },
     "L’audio système": {
       "localizations": {
         "en": {
@@ -9365,18 +9429,18 @@
         }
       }
     },
-    "Si personne ne parle pendant 5 minutes, au micro ou dans le son de la visio, HWYD demande si vous avez fini. Sans réponse, l’enregistrement s’arrête 2 minutes plus tard ; l’audio et les notes sont conservés. La parole est détectée sur ce Mac par le classifieur de sons de macOS ; rien n’est envoyé ni conservé.": {
+    "Si personne ne parle pendant 5 minutes, au micro ou dans le son de la visio, HWYD demande si vous avez fini. Il le demande aussi 1 minute après la fin d’un appel, quand son app n’utilise plus ni le micro ni le son. Sans réponse, l’enregistrement s’arrête 2 minutes plus tard ; l’audio et les notes sont conservés. La parole est détectée sur ce Mac par le classifieur de sons de macOS ; rien n’est envoyé ni conservé.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "If nobody speaks for 5 minutes, on the microphone or in the call audio, HWYD asks whether you are done. Without an answer, recording stops 2 minutes later; the audio and notes are kept. Speech is detected on this Mac by the macOS sound classifier; nothing is sent or kept."
+            "value": "If nobody speaks for 5 minutes, on the microphone or in the call audio, HWYD asks whether you are done. It also asks 1 minute after a call ended, once its app uses neither the microphone nor the sound. Without an answer, recording stops 2 minutes later; the audio and notes are kept. Speech is detected on this Mac by the macOS sound classifier; nothing is sent or kept."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Si personne ne parle pendant 5 minutes, au micro ou dans le son de la visio, HWYD demande si vous avez fini. Sans réponse, l’enregistrement s’arrête 2 minutes plus tard ; l’audio et les notes sont conservés. La parole est détectée sur ce Mac par le classifieur de sons de macOS ; rien n’est envoyé ni conservé."
+            "value": "Si personne ne parle pendant 5 minutes, au micro ou dans le son de la visio, HWYD demande si vous avez fini. Il le demande aussi 1 minute après la fin d’un appel, quand son app n’utilise plus ni le micro ni le son. Sans réponse, l’enregistrement s’arrête 2 minutes plus tard ; l’audio et les notes sont conservés. La parole est détectée sur ce Mac par le classifieur de sons de macOS ; rien n’est envoyé ni conservé."
           }
         }
       }

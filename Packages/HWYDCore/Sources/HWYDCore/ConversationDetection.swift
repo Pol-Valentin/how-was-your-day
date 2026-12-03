@@ -161,6 +161,8 @@ public struct ConversationProposal: Identifiable, Equatable, Sendable {
 /// starts a capture: the proposal is answered by the user.
 @MainActor public final class ConversationDetector: ObservableObject {
     @Published public private(set) var proposal: ConversationProposal?
+    /// What the applications looked at do, as read last; empty when detection is off.
+    @Published public private(set) var looked: [AppAudioActivity] = []
     /// Off: nothing is proposed and the other applications are not looked at.
     public var isEnabled: Bool {
         didSet {
@@ -207,6 +209,7 @@ public struct ConversationProposal: Identifiable, Equatable, Sendable {
 
     private func observe() {
         let looked = last.filter { !ignored.contains($0.app.id) }
+        if looked != self.looked { self.looked = looked }
         let app = watch.observe(looked, capturing: isCapturing, now: now())
         if app != proposal?.app { proposal = app.map { ConversationProposal(app: $0) } }
         activity.attend(!isEnabled ? .off : watch.isTracking ? .closely : looked.contains(where: \.playsAudio) ? .occasionally : .changes)
