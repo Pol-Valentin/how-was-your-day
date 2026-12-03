@@ -83,18 +83,21 @@ extension RecordingOverlayLayout {
             panel.setFrameAutosaveName("HWYDRecordingOverlay")
             self.panel = panel
         }
-        // The restored frame may carry the size of the other layout: keep its position, recompute its size.
+        // The restored frame may carry the size of the other layout, or straddle a screen edge: resize it and bring it fully on screen.
         fitContent()
         panel?.orderFrontRegardless()
     }
     private func fitContent() {
-        guard let panel, let size = panel.contentView?.fittingSize, size != panel.frame.size else { return }
-        panel.setFrame(panel.onScreen(NSRect(x: panel.frame.minX, y: panel.frame.maxY - size.height, width: size.width, height: size.height)), display: true)
+        guard let panel, let size = panel.contentView?.fittingSize else { return }
+        let frame = panel.onScreen(NSRect(x: panel.frame.minX, y: panel.frame.maxY - size.height, width: size.width, height: size.height))
+        guard frame != panel.frame else { return }
+        panel.setFrame(frame, display: true)
         panel.invalidateShadow()
     }
 }
 
 private extension NSWindow {
+    /// Moves `frame` fully within the visible frame of `target`, else of the screen the window is on, else of the main screen.
     func onScreen(_ frame: NSRect, _ target: NSScreen? = nil) -> NSRect {
         guard let screen = (target ?? self.screen ?? NSScreen.main)?.visibleFrame else { return frame }
         var frame = frame
