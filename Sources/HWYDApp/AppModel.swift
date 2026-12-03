@@ -254,9 +254,9 @@ final class AppModel: ObservableObject {
         recordingShortcutUnavailable = !GlobalHotKey.shared.register(recordingShortcut) { [weak self] in self?.toggleRecordingFromShortcut() }
     }
     /// The user accepted to record the conversation another application holds: a session starts as
-    /// with the shortcut, and the window stays where it is.
-    func recordProposedConversation() {
-        if activeCaptureID == nil, !isStarting { startCapture(kind: newSessionKind, reveal: false) }
+    /// with the shortcut. The window stays where it is unless the answer brought HWYD forward.
+    func recordProposedConversation(reveal: Bool) {
+        if activeCaptureID == nil, !isStarting { startCapture(kind: newSessionKind, reveal: reveal) }
     }
     /// Never among the examples.
     private func updateConversationDetection() { conversations.isEnabled = conversationDetection && !isDemoMode }
@@ -483,7 +483,7 @@ final class AppModel: ObservableObject {
         ]
         microphoneAlerts.follow(captureSession) { [weak self] in self?.showWindow?() }
         inactivityAlerts.follow(captureSession) { [weak self] in self?.showWindow?() }
-        conversationAlerts.follow(conversations) { [weak self] in self?.recordProposedConversation() }
+        conversationAlerts.follow(conversations) { [weak self] in self?.recordProposedConversation(reveal: $0) }
         followSetupMicrophones()
         captureSession.onEnd = { [weak self] in self?.showCaptureEnd($0) }
         if environment.user.store != nil {

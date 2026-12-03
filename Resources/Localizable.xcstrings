@@ -5141,22 +5141,6 @@
         }
       }
     },
-    "Enregistrer": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Save"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enregistrer"
-          }
-        }
-      }
-    },
     "Enregistrer la réunion": {
       "localizations": {
         "en": {
@@ -13559,6 +13543,23 @@
     },
     "calendar.record": {
       "comment": "Records an upcoming meeting without joining it",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Record"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrer"
+          }
+        }
+      }
+    },
+    "conversation.record": {
+      "comment": "Records the conversation another app holds",
       "localizations": {
         "en": {
           "stringUnit": {

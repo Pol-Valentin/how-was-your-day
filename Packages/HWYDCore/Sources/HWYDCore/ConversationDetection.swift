@@ -16,6 +16,10 @@ public struct ConversationApp: Identifiable, Hashable, Sendable {
         guard let index = parts.firstIndex(where: { $0.hasSuffix(".app") }) else { return nil }
         return parts[...index].joined(separator: "/")
     }
+
+    /// Whether `path` is an XPC service: it reads the microphone for the application the system
+    /// holds responsible for it, as `com.apple.WebKit.GPU` does for Safari.
+    public static func isService(executable path: String) -> Bool { path.contains(".xpc/") }
 }
 
 /// What one audio process of an application does at the moment it is read.
@@ -34,10 +38,21 @@ public enum AudioAttention: Sendable {
     case off
     /// What the system reports: an application that starts or stops audio.
     case changes
-    /// A reading every two seconds as well: the system does not report an application that
-    /// releases the microphone and keeps playing, and may not report one that plays and then
-    /// opens the microphone.
+    /// A reading every ten seconds as well: the system may not report an application that plays
+    /// and then opens the microphone.
+    case occasionally
+    /// A reading every two seconds as well: the system does not report an application in a
+    /// conversation that releases the microphone and keeps playing.
     case closely
+
+    /// Seconds between two readings; nil when what the system reports is enough.
+    public var interval: Int? {
+        switch self {
+        case .off, .changes: nil
+        case .occasionally: 10
+        case .closely: 2
+        }
+    }
 }
 
 /// Which other applications read the microphone or play audio. Reading it never opens a device.
@@ -64,8 +79,13 @@ public struct ConversationStartPolicy: Equatable, Sendable {
     /// How long an application neither reads the microphone nor plays audio before its conversation
     /// is over. Until then it is not proposed again: an application may release the microphone on mute.
     public var release: TimeInterval
-    public init(settle: TimeInterval, release: TimeInterval) { self.settle = settle; self.release = release }
-    public static let standard = ConversationStartPolicy(settle: 8, release: 60)
+    /// How long an application plays without reading the microphone before its conversation is
+    /// over. Muted in a call, it plays what the others say; long after, it plays something else.
+    public var listening: TimeInterval
+    public init(settle: TimeInterval, release: TimeInterval, listening: TimeInterval) {
+        self.settle = settle; self.release = release; self.listening = listening
+    }
+    public static let standard = ConversationStartPolicy(settle: 8, release: 60, listening: 600)
 }
 
 /// Decides when to propose recording because an application holds the microphone. Pure: the caller
@@ -75,6 +95,7 @@ public struct ConversationStartWatch: Sendable {
     private struct Conversation {
         var app: ConversationApp
         var microphoneSince: TimeInterval?
+        var releasedSince: TimeInterval?
         var quietSince: TimeInterval?
         /// Proposed once, or recorded: not proposed again before the conversation is over.
         var offer = Offer.waiting
@@ -91,15 +112,19 @@ public struct ConversationStartWatch: Sendable {
     ///   - capturing: a capture runs; the conversations it covers are not proposed afterwards.
     /// - Returns: the application whose conversation is proposed for recording now.
     public mutating func observe(_ activity: [AppAudioActivity], capturing: Bool, now: TimeInterval) -> ConversationApp? {
-        conversations = conversations.filter { $0.value.quietSince.map { now - $0 < policy.release } ?? true }
+        conversations = conversations.filter { _, conversation in
+            conversation.quietSince.map { now - $0 < policy.release } ?? true && conversation.releasedSince.map { now - $0 < policy.listening } ?? true
+        }
         let reading = Set(activity.filter(\.readsMicrophone).map(\.app)), playing = Set(activity.filter(\.playsAudio).map(\.app.id))
         for app in reading where conversations[app.id] == nil { conversations[app.id] = Conversation(app: app) }
         for (id, conversation) in conversations {
             if reading.contains(conversation.app) {
                 conversations[id]?.microphoneSince = conversation.microphoneSince ?? now
+                conversations[id]?.releasedSince = nil
                 conversations[id]?.quietSince = nil
             } else {
                 conversations[id]?.microphoneSince = nil
+                conversations[id]?.releasedSince = conversation.releasedSince ?? now
                 conversations[id]?.quietSince = playing.contains(id) ? nil : conversation.quietSince ?? now
             }
             if capturing { conversations[id]?.offer = .answered }
@@ -170,7 +195,7 @@ public struct ConversationProposal: Identifiable, Equatable, Sendable {
     private func observe() {
         let app = watch.observe(last, capturing: isCapturing, now: now())
         if app != proposal?.app { proposal = app.map { ConversationProposal(app: $0) } }
-        activity.attend(!isEnabled ? .off : watch.isTracking || last.contains(where: \.playsAudio) ? .closely : .changes)
+        activity.attend(!isEnabled ? .off : watch.isTracking ? .closely : last.contains(where: \.playsAudio) ? .occasionally : .changes)
     }
 }
 
