@@ -209,6 +209,22 @@
         }
       }
     },
+    "%@ est introuvable sur ce Mac : aucune synthèse ne peut être rédigée. Installez-le, ou choisissez un autre agent.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ cannot be found on this Mac: no summary can be written. Install it, or choose another agent."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ est introuvable sur ce Mac : aucune synthèse ne peut être rédigée. Installez-le, ou choisissez un autre agent."
+          }
+        }
+      }
+    },
     "%@ est introuvable.": {
       "localizations": {
         "en": {
@@ -365,6 +381,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ n’a pas pu démarrer (%2$@). L’enregistrement continue sur %3$@."
+          }
+        }
+      }
+    },
+    "%@ n’est pas connecté à votre compte : aucune synthèse ne peut être rédigée.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ is not signed in to your account: no summary can be written."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ n’est pas connecté à votre compte : aucune synthèse ne peut être rédigée."
+          }
+        }
+      }
+    },
+    "%@ n’est pas encore relié à HWYD : aucune synthèse ne peut être rédigée.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ is not connected to HWYD yet: no summary can be written."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ n’est pas encore relié à HWYD : aucune synthèse ne peut être rédigée."
           }
         }
       }
@@ -1317,22 +1365,6 @@
         }
       }
     },
-    "Agent compatible ACP (Agent Client Protocol) installé et connecté sur ce Mac. La commande s’exécute dans un shell de connexion ; vous pouvez en saisir une autre.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "An ACP-compatible (Agent Client Protocol) agent installed and signed in on this Mac. The command runs in a login shell; you can enter another one."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Agent compatible ACP (Agent Client Protocol) installé et connecté sur ce Mac. La commande s’exécute dans un shell de connexion ; vous pouvez en saisir une autre."
-          }
-        }
-      }
-    },
     "Agents de ce Mac": {
       "localizations": {
         "en": {
@@ -2085,22 +2117,6 @@
         }
       }
     },
-    "Autre": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Other"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Autre"
-          }
-        }
-      }
-    },
     "Autre agent": {
       "localizations": {
         "en": {
@@ -2113,6 +2129,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Autre agent"
+          }
+        }
+      }
+    },
+    "Autre agent…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other agent…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autre agent…"
           }
         }
       }
@@ -2821,18 +2853,18 @@
         }
       }
     },
-    "Choisissez l’agent qui résume vos sessions, comme Claude Code ou Codex.": {
+    "Choisissez l’agent qui résume vos sessions, comme Claude ou Codex.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose the agent that summarizes your sessions, such as Claude Code or Codex."
+            "value": "Choose the agent that summarizes your sessions, such as Claude or Codex."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choisissez l’agent qui résume vos sessions, comme Claude Code ou Codex."
+            "value": "Choisissez l’agent qui résume vos sessions, comme Claude ou Codex."
           }
         }
       }
@@ -2901,6 +2933,22 @@
         }
       }
     },
+    "Claude Desktop ne partage pas sa connexion : connectez-vous une fois, avec le même compte.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Desktop does not share its sign-in: sign in once, with the same account."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Desktop ne partage pas sa connexion : connectez-vous une fois, avec le même compte."
+          }
+        }
+      }
+    },
     "Claude Desktop ne peut pas recevoir l’accès pour l’instant.": {
       "localizations": {
         "en": {
@@ -2929,6 +2977,54 @@
           "stringUnit": {
             "state": "translated",
             "value": "Claude Desktop, Claude Code, Codex et Gemini CLI reçoivent l’accès en un clic une fois installés."
+          }
+        }
+      }
+    },
+    "Claude est introuvable sur ce Mac : aucune synthèse ne peut être rédigée. Installez Claude Desktop, ouvrez-le une fois, puis revenez ici.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude cannot be found on this Mac: no summary can be written. Install Claude Desktop, open it once, then come back here."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude est introuvable sur ce Mac : aucune synthèse ne peut être rédigée. Installez Claude Desktop, ouvrez-le une fois, puis revenez ici."
+          }
+        }
+      }
+    },
+    "Claude est introuvable sur ce Mac. Ouvrez Claude Desktop une fois, puis réessayez.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude cannot be found on this Mac. Open Claude Desktop once, then try again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude est introuvable sur ce Mac. Ouvrez Claude Desktop une fois, puis réessayez."
+          }
+        }
+      }
+    },
+    "Claude n’est pas connecté à votre compte. Connectez-le dans Réglages › Synthèse.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude is not signed in to your account. Sign it in from Settings › Summary."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude n’est pas connecté à votre compte. Connectez-le dans Réglages › Synthèse."
           }
         }
       }
@@ -3173,6 +3269,22 @@
         }
       }
     },
+    "Connexion à Claude non terminée. Réessayez, puis validez la connexion dans le navigateur.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signing in to Claude did not finish. Try again, then confirm the sign-in in your browser."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connexion à Claude non terminée. Réessayez, puis validez la connexion dans le navigateur."
+          }
+        }
+      }
+    },
     "Connexion…": {
       "localizations": {
         "en": {
@@ -3393,6 +3505,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dans cette session"
+          }
+        }
+      }
+    },
+    "Dans le navigateur…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In your browser…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans le navigateur…"
           }
         }
       }
@@ -5285,6 +5413,22 @@
         }
       }
     },
+    "Installation de l’adaptateur Claude impossible : %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not install the Claude adapter: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installation de l’adaptateur Claude impossible : %@"
+          }
+        }
+      }
+    },
     "Installation des voix : %@": {
       "localizations": {
         "en": {
@@ -5489,6 +5633,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "La capture n’a pas pu repartir après un changement de sortie audio : %@. La session a été arrêtée, l’audio est conservé."
+          }
+        }
+      }
+    },
+    "La commande qui démarre l’agent ACP, exécutée dans un shell de connexion.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The command that starts the ACP agent, run in a login shell."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La commande qui démarre l’agent ACP, exécutée dans un shell de connexion."
           }
         }
       }
@@ -6597,6 +6757,54 @@
         }
       }
     },
+    "L’adaptateur Claude est installé mais reste introuvable. Quittez puis rouvrez HWYD, et réessayez.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Claude adapter is installed but cannot be found. Quit and reopen HWYD, then try again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’adaptateur Claude est installé mais reste introuvable. Quittez puis rouvrez HWYD, et réessayez."
+          }
+        }
+      }
+    },
+    "L’adaptateur Claude téléchargé n’est pas celui attendu. Réessayez plus tard.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The downloaded Claude adapter is not the expected one. Try again later."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’adaptateur Claude téléchargé n’est pas celui attendu. Réessayez plus tard."
+          }
+        }
+      }
+    },
+    "L’adaptateur de %@ reste introuvable après son installation. Quittez puis rouvrez HWYD, et réessayez.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The %@ adapter still cannot be found after its installation. Quit and reopen HWYD, then try again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’adaptateur de %@ reste introuvable après son installation. Quittez puis rouvrez HWYD, et réessayez."
+          }
+        }
+      }
+    },
     "L’adaptateur de %@ reste introuvable. Lancez dans un terminal : %@": {
       "localizations": {
         "en": {
@@ -6737,6 +6945,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "L’agent que vous utilisez déjà rédige les points clés, les décisions et les prochaines étapes de chaque session."
+          }
+        }
+      }
+    },
+    "L’agent qui rédige vos synthèses. « Autre agent… » accepte tout agent compatible ACP (Agent Client Protocol), indiqué par sa commande.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The agent that writes your summaries. “Other agent…” accepts any ACP (Agent Client Protocol) agent, given by its command."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’agent qui rédige vos synthèses. « Autre agent… » accepte tout agent compatible ACP (Agent Client Protocol), indiqué par sa commande."
           }
         }
       }
@@ -8133,6 +8357,22 @@
         }
       }
     },
+    "Prêt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ready"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prêt"
+          }
+        }
+      }
+    },
     "Publication": {
       "localizations": {
         "en": {
@@ -9185,6 +9425,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Scinder la voix à partir d’ici…"
+          }
+        }
+      }
+    },
+    "Se connecter": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se connecter"
           }
         }
       }
@@ -10277,6 +10533,22 @@
         }
       }
     },
+    "Téléchargement de l’adaptateur Claude impossible. Vérifiez la connexion à internet, puis réessayez.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not download the Claude adapter. Check your internet connection, then try again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Téléchargement de l’adaptateur Claude impossible. Vérifiez la connexion à internet, puis réessayez."
+          }
+        }
+      }
+    },
     "Télécharger et installer automatiquement": {
       "localizations": {
         "en": {
@@ -10629,6 +10901,22 @@
         }
       }
     },
+    "Utiliser %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utiliser %@"
+          }
+        }
+      }
+    },
     "Utiliser ce dossier": {
       "localizations": {
         "en": {
@@ -10657,6 +10945,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Utiliser le micro de ce casque le fait passer en mode appel : le son que vous entendez sera de moindre qualité."
+          }
+        }
+      }
+    },
+    "Validez la connexion dans le navigateur…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm the sign-in in your browser…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Validez la connexion dans le navigateur…"
           }
         }
       }
@@ -11237,6 +11541,38 @@
         }
       }
     },
+    "Vérification…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérification…"
+          }
+        }
+      }
+    },
+    "Vérifier à nouveau": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check again"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifier à nouveau"
+          }
+        }
+      }
+    },
     "action": {
       "localizations": {
         "en": {
@@ -11314,22 +11650,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enregistrer"
-          }
-        }
-      }
-    },
-    "claude-agent-acp": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "claude-agent-acp"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "claude-agent-acp"
           }
         }
       }
@@ -11442,6 +11762,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "micro"
+          }
+        }
+      }
+    },
+    "mon-agent --acp": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "my-agent --acp"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mon-agent --acp"
           }
         }
       }
@@ -11987,6 +12323,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Étapes suivantes"
+          }
+        }
+      }
+    },
+    "État de l’agent": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agent status"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "État de l’agent"
           }
         }
       }
