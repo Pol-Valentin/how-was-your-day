@@ -788,13 +788,19 @@ import HWYDCore
             throw CaptureFailure(message: "Proposal answers must use the system's click and dismiss identifiers")
         }
         let model = AppModel(environment: .preview())
-        let start = Date(timeIntervalSince1970: 0)
-        let meetings = ["Point produit", "Revue"].map { CalendarContext(id: $0, title: $0, start: start, end: start.addingTimeInterval(3600), calendarTitle: "Travail") } // l10n:ignore
+        let now = Date()
+        let meetings = ["Point produit", "Revue"].map { CalendarContext(id: $0, title: $0, start: now.addingTimeInterval(-600), end: now.addingTimeInterval(3000), calendarTitle: "Travail") } // l10n:ignore
+        let ended = CalendarContext(id: "ended", title: "Atelier", start: now.addingTimeInterval(-7200), end: now.addingTimeInterval(-3600), calendarTitle: "Travail") // l10n:ignore
+        model.calendar.upcoming = meetings
         model.chooseProposedMeeting(among: meetings)
         guard model.proposedMeetings == meetings, model.activeCaptureID == nil else { throw CaptureFailure(message: "A click must ask which meeting before recording") }
         model.library()
         guard model.proposedMeetings == nil, model.activeCaptureID == nil else { throw CaptureFailure(message: "Leaving the meeting choice must record nothing") }
-        model.chooseProposedMeeting(among: meetings)
+        model.chooseProposedMeeting(among: meetings + [ended])
+        await model.recordProposedConversation(meeting: ended, reveal: true).value
+        guard model.activeCaptureID == nil, model.proposedMeetings == meetings else {
+            throw CaptureFailure(message: "A meeting no longer under way must not be recorded: the choice is offered again")
+        }
         await model.recordProposedConversation(meeting: meetings[1], reveal: true).value
         guard let chosen = model.activeCapture, chosen.kind == .meeting, chosen.title == "Revue", model.proposedMeetings == nil else { // l10n:ignore
             throw CaptureFailure(message: "The chosen meeting must name the session")
@@ -807,7 +813,45 @@ import HWYDCore
             throw CaptureFailure(message: "Recording without a meeting must keep the last kind")
         }
         await model.stopCapture().value
-        print("Proposed conversation: meeting chosen, recorded without a meeting, choice left: PASS")
+        print("Proposed conversation: meeting chosen, ended meeting refused, recorded without a meeting, choice left: PASS")
+    }
+    /// The notification's answers reach the right action: a menu meeting by its identifier, a click
+    /// among the meetings under way at the click, a stale menu or an older proposal answers nothing.
+    private static func checkConversationAnswers() throws {
+        final class Log { var lines: [String] = []; var underWay: [CalendarContext] = []; var time: TimeInterval = 100 }
+        let log = Log(), activity = FixedAudioActivity()
+        let detector = ConversationDetector(activity: activity, policy: ConversationStartPolicy(settle: 8, release: 60, listening: 600), now: { log.time })
+        let alerts = ConversationAlerts(notifications: SystemNotifications(allowed: false))
+        alerts.follow(detector) { log.underWay }
+            record: { meeting, reveal in log.lines.append("record \(meeting?.id ?? "-") \(reveal)") }
+            choose: { log.lines.append("choose \($0.map(\.id).joined(separator: ","))") }
+            ignore: { log.lines.append("ignore \($0.id)") }
+        let start = Date(timeIntervalSince1970: 0)
+        let product = CalendarContext(id: "product", title: "Point produit", start: start, end: start, calendarTitle: "Travail") // l10n:ignore
+        let review = CalendarContext(id: "review", title: "Revue", start: start, end: start, calendarTitle: "Travail") // l10n:ignore
+        func propose(_ app: String) -> String {
+            let reading = [AppAudioActivity(app: ConversationApp(id: app, name: app), readsMicrophone: true, playsAudio: false)]
+            activity.report(reading); log.time += 8; activity.report(reading)
+            return detector.proposal?.id.uuidString ?? ""
+        }
+        log.underWay = [product, review]
+        let first = propose("first")
+        alerts.answer(ConversationAnswer.recordAction(review), userInfo: ["proposal": "older"])
+        alerts.answer(ConversationAnswer.recordAction(review), userInfo: ["proposal": first])
+        log.underWay = [review]
+        let second = propose("second")
+        log.underWay = [product]
+        alerts.answer(ConversationAnswer.recordAction(product), userInfo: ["proposal": second])
+        alerts.answer(ConversationAnswer.click, userInfo: ["proposal": second])
+        log.underWay = []
+        let third = propose("third")
+        alerts.answer(ConversationAnswer.click, userInfo: ["proposal": third])
+        let fourth = propose("fourth")
+        alerts.answer(ConversationAnswer.ignoreAction, userInfo: ["proposal": fourth])
+        guard log.lines == ["record review false", "choose product", "record - true", "ignore fourth"] else {
+            throw CaptureFailure(message: "Proposal answers were routed wrongly: \(log.lines)")
+        }
+        print("Proposal answers: menu meeting by identifier, click among meetings under way, stale menu and older proposal ignored: PASS")
     }
     /// The setup screen never records by itself, and toasts stack, deduplicate and expire.
     private static func checkNewSessionAndToasts() async throws {
@@ -1013,6 +1057,7 @@ import HWYDCore
         try await checkAudioRetention(directory: directory.appendingPathComponent("retention-test"))
         try await checkNewSessionAndToasts()
         try await checkProposedMeetingChoice()
+        try checkConversationAnswers()
         try await checkSessionResume(directory: directory.appendingPathComponent("resume-test"))
         try await checkPostRecordingGuide(directory: directory.appendingPathComponent("post-recording-test"))
         try await checkMicrophoneSwitch(directory: directory.appendingPathComponent("microphone-test"))

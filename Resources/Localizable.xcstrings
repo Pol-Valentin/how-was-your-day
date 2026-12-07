@@ -14088,6 +14088,22 @@
         }
       }
     },
+    "« %@ » n’est plus en cours.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” is no longer under way."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« %@ » n’est plus en cours."
+          }
+        }
+      }
+    },
     "« %@ » parle :": {
       "localizations": {
         "en": {

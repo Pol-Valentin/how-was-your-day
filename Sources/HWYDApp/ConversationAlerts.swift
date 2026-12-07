@@ -15,10 +15,14 @@ import HWYDCore
     private static let category = "conversation-proposal"
     private let notifications: SystemNotifications
     private var shown: ConversationProposal?
-    /// The meetings under way when the shown proposal was posted, in its menu's order.
+    /// The meetings under way when the shown proposal was posted, offered in its menu.
     private var meetings: [CalendarContext] = []
     private var changes: AnyCancellable?
-    private var handler: SystemNotifications.Handler?
+    private weak var detector: ConversationDetector?
+    private var underWay: @MainActor () -> [CalendarContext] = { [] }
+    private var record: @MainActor (CalendarContext?, Bool) -> Void = { _, _ in }
+    private var choose: @MainActor ([CalendarContext]) -> Void = { _ in }
+    private var ignore: @MainActor (ConversationApp) -> Void = { _ in }
 
     init(notifications: SystemNotifications) { self.notifications = notifications }
 
@@ -30,26 +34,27 @@ import HWYDCore
                 record: @escaping @MainActor (CalendarContext?, _ reveal: Bool) -> Void,
                 choose: @escaping @MainActor ([CalendarContext]) -> Void,
                 ignore: @escaping @MainActor (ConversationApp) -> Void) {
-        guard notifications.allowed else { return }
-        let handler: SystemNotifications.Handler = { [weak self, weak detector] action, userInfo in
-            guard let self, let detector else { return }
-            // Only the proposal still pending: an older notification answers nothing and goes away.
-            guard let pending = detector.proposal, pending.id.uuidString == userInfo["proposal"] as? String else {
-                if detector.proposal == nil { notifications.withdraw([Self.proposalID]) }
-                return
-            }
-            switch ConversationAnswer(action: action, meetings: self.meetings) {
-            case .record(let meeting, let reveal): detector.answer(); record(meeting, reveal)
-            case .choose(let meetings): detector.answer(); choose(meetings)
-            case .decline: detector.answer()
-            case .ignore: ignore(pending.app)
-            case .none: break
-            }
-        }
-        self.handler = handler
-        notifications.register([category(meetings: [])], handler: handler)
+        self.detector = detector; underWay = meetings
+        self.record = record; self.choose = choose; self.ignore = ignore
+        register()
         changes = detector.$proposal.sink { [weak self] proposal in
-            MainActor.assumeIsolated { self?.show(proposal, meetings: meetings) }
+            MainActor.assumeIsolated { self?.show(proposal) }
+        }
+    }
+    /// Answers the notification of the proposal `userInfo` names; only the proposal still pending
+    /// is answered, and an older notification goes away.
+    func answer(_ action: String, userInfo: [AnyHashable: Any]) {
+        guard let detector else { return }
+        guard let pending = detector.proposal, pending.id.uuidString == userInfo["proposal"] as? String else {
+            if detector.proposal == nil { notifications.withdraw([Self.proposalID]) }
+            return
+        }
+        switch ConversationAnswer(action: action, shown: meetings, underWay: action == ConversationAnswer.click ? underWay() : []) {
+        case .record(let meeting, let reveal): detector.answer(); record(meeting, reveal)
+        case .choose(let meetings): detector.answer(); choose(meetings)
+        case .decline: detector.answer()
+        case .ignore: ignore(pending.app)
+        case .none: break
         }
     }
     /// A proposal left by an earlier launch answers nothing: it goes away once this instance
@@ -58,23 +63,26 @@ import HWYDCore
         notifications.withdraw([Self.proposalID])
     }
     /// Its actions name the meetings under way: it is registered again before each proposal.
-    private func category(meetings: [CalendarContext]) -> UNNotificationCategory {
+    private func register() {
+        notifications.register([category()]) { [weak self] in self?.answer($0, userInfo: $1) }
+    }
+    private func category() -> UNNotificationCategory {
         let record = meetings.isEmpty
             ? [UNNotificationAction(identifier: ConversationAnswer.recordWithoutMeeting, title: String(localized: "conversation.record", defaultValue: "Enregistrer", comment: "Records the conversation another app holds"), options: [])]
-            : ConversationAnswer.offered(meetings).enumerated().map { index, meeting in
-                UNNotificationAction(identifier: ConversationAnswer.recordAction(index), title: String(localized: "Enregistrer « \(meeting.title) »"), options: [])
+            : ConversationAnswer.offered(meetings).map { meeting in
+                UNNotificationAction(identifier: ConversationAnswer.recordAction(meeting), title: String(localized: "Enregistrer « \(meeting.title) »"), options: [])
             } + [UNNotificationAction(identifier: ConversationAnswer.recordWithoutMeeting, title: String(localized: "Enregistrer sans événement"), options: [])]
         return UNNotificationCategory(identifier: Self.category, actions: record + [
             UNNotificationAction(identifier: ConversationAnswer.declineAction, title: String(localized: "Pas cette fois"), options: []),
             UNNotificationAction(identifier: ConversationAnswer.ignoreAction, title: String(localized: "Ignorer cette app"), options: [])
         ], intentIdentifiers: [], options: [.customDismissAction])
     }
-    private func show(_ proposal: ConversationProposal?, meetings underWay: () -> [CalendarContext]) {
+    private func show(_ proposal: ConversationProposal?) {
         guard proposal != shown else { return }
         shown = proposal
         guard let proposal else { meetings = []; notifications.withdraw([Self.proposalID]); return }
         meetings = underWay()
-        if let handler { notifications.register([category(meetings: meetings)], handler: handler) }
+        register()
         let content = UNMutableNotificationContent()
         content.title = String(localized: "Une conversation semble en cours")
         content.body = meetings.isEmpty

@@ -225,8 +225,9 @@ extension SettingKey where Value == [String] {
     public static var ignoredConversationApps: Self { .init("capture.ignoredConversationApps", default: []) }
 }
 
-/// An answer to a recording proposal, read from the notification's action and the meetings of
-/// the calendar under way when it was shown. A click asks which meeting when there is one.
+/// An answer to a recording proposal, read from the notification's action. Its menu offers the
+/// meetings `shown` with it, each answered by its identifier; a click asks among the meetings
+/// `underWay` at that moment, and records without one when there is none.
 public enum ConversationAnswer: Equatable, Sendable {
     case record(CalendarContext?, reveal: Bool)
     case choose([CalendarContext])
@@ -241,18 +242,15 @@ public enum ConversationAnswer: Equatable, Sendable {
     public static let ignoreAction = "ignore"
     /// The notification's menu holds this many meetings at most.
     public static func offered(_ meetings: [CalendarContext]) -> [CalendarContext] { Array(meetings.prefix(3)) }
-    public static func recordAction(_ index: Int) -> String { "record-meeting-\(index)" }
+    public static func recordAction(_ meeting: CalendarContext) -> String { "record-meeting." + meeting.id }
 
-    public init(action: String, meetings: [CalendarContext]) {
+    public init(action: String, shown: [CalendarContext], underWay: [CalendarContext]) {
         switch action {
-        case Self.click: self = meetings.isEmpty ? .record(nil, reveal: true) : .choose(meetings)
+        case Self.click: self = underWay.isEmpty ? .record(nil, reveal: true) : .choose(underWay)
         case Self.recordWithoutMeeting: self = .record(nil, reveal: false)
         case Self.declineAction, Self.dismiss: self = .decline
         case Self.ignoreAction: self = .ignore
-        default:
-            let offered = Self.offered(meetings)
-            let index = offered.indices.first { Self.recordAction($0) == action }
-            self = index.map { .record(offered[$0], reveal: false) } ?? .none
+        default: self = Self.offered(shown).first { Self.recordAction($0) == action }.map { .record($0, reveal: false) } ?? .none
         }
     }
 }

@@ -256,12 +256,17 @@ final class AppModel: ObservableObject {
         recordingShortcutUnavailable = !GlobalHotKey.shared.register(recordingShortcut) { [weak self] in self?.toggleRecordingFromShortcut() }
     }
     /// The user accepted to record the conversation another application holds: a session starts as
-    /// with the shortcut, or as the calendar's `meeting`, even one already recorded. The window stays
-    /// where it is unless the answer brought HWYD forward.
+    /// with the shortcut, or as the calendar's `meeting`, even one already recorded. A meeting no
+    /// longer under way is not recorded: the choice is offered again. The window stays where it is
+    /// unless the answer brought HWYD forward.
     @discardableResult
     func recordProposedConversation(meeting: CalendarContext? = nil, reveal: Bool) -> Task<Void, Never> {
         proposedMeetings = nil
         guard activeCaptureID == nil, !isStarting else { return Task {} }
+        if let meeting, !meetingsUnderWay().contains(where: { $0.id == meeting.id }) {
+            notifier.notify(.info(String(localized: "« \(meeting.title) » n’est plus en cours.")))
+            chooseProposedMeeting(among: meetingsUnderWay()); return Task {}
+        }
         return startCapture(meeting: meeting, kind: meeting == nil ? newSessionKind : nil, reveal: reveal)
     }
     /// The proposal was clicked while `meetings` are under way: HWYD asks which one to record.
@@ -271,6 +276,7 @@ final class AppModel: ObservableObject {
         proposedMeetings = meetings
         showWindow?()
     }
+    private func meetingsUnderWay() -> [CalendarContext] { MeetingRules.inProgress(calendar.upcoming, now: .now) }
     /// Never proposes `app` again; the list is corrected in the settings.
     func ignoreConversationApp(_ app: ConversationApp) {
         if !ignoredConversationApps.contains(app.id) { ignoredConversationApps.append(app.id) }
@@ -509,7 +515,7 @@ final class AppModel: ObservableObject {
         ]
         microphoneAlerts.follow(captureSession) { [weak self] in self?.showWindow?() }
         inactivityAlerts.follow(captureSession) { [weak self] in self?.showWindow?() }
-        conversationAlerts.follow(conversations) { [weak self] in MeetingRules.inProgress(self?.calendar.upcoming ?? [], now: .now) }
+        conversationAlerts.follow(conversations) { [weak self] in self?.meetingsUnderWay() ?? [] }
             record: { [weak self] in self?.recordProposedConversation(meeting: $0, reveal: $1) }
             choose: { [weak self] in self?.chooseProposedMeeting(among: $0) }
             ignore: { [weak self] in self?.ignoreConversationApp($0) }
