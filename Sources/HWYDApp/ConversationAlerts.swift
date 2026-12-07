@@ -13,7 +13,6 @@ import HWYDCore
 @MainActor final class ConversationAlerts {
     static let proposalID = "hwyd.conversation.proposal"
     private static let category = "conversation-proposal"
-    private static let meetingCategory = "conversation-proposal-meetings"
     private let notifications: SystemNotifications
     private var shown: ConversationProposal?
     /// The meetings under way when the shown proposal was posted, in its menu's order.
@@ -48,9 +47,9 @@ import HWYDCore
             }
         }
         self.handler = handler
-        notifications.register([category(Self.category, meetings: [])], handler: handler)
+        notifications.register([category(meetings: [])], handler: handler)
         changes = detector.$proposal.sink { [weak self] proposal in
-            MainActor.assumeIsolated { self?.show(proposal, meetings: proposal == nil ? [] : meetings()) }
+            MainActor.assumeIsolated { self?.show(proposal, meetings: meetings) }
         }
     }
     /// A proposal left by an earlier launch answers nothing: it goes away once this instance
@@ -58,32 +57,30 @@ import HWYDCore
     func withdrawEarlierProposal() {
         notifications.withdraw([Self.proposalID])
     }
-    private func category(_ identifier: String, meetings: [CalendarContext]) -> UNNotificationCategory {
+    /// Its actions name the meetings under way: it is registered again before each proposal.
+    private func category(meetings: [CalendarContext]) -> UNNotificationCategory {
         let record = meetings.isEmpty
-            ? [UNNotificationAction(identifier: "record", title: String(localized: "conversation.record", defaultValue: "Enregistrer", comment: "Records the conversation another app holds"), options: [])]
+            ? [UNNotificationAction(identifier: ConversationAnswer.recordWithoutMeeting, title: String(localized: "conversation.record", defaultValue: "Enregistrer", comment: "Records the conversation another app holds"), options: [])]
             : ConversationAnswer.offered(meetings).enumerated().map { index, meeting in
                 UNNotificationAction(identifier: ConversationAnswer.recordAction(index), title: String(localized: "Enregistrer « \(meeting.title) »"), options: [])
-            } + [UNNotificationAction(identifier: "record", title: String(localized: "Enregistrer sans événement"), options: [])]
-        return UNNotificationCategory(identifier: identifier, actions: record + [
-            UNNotificationAction(identifier: "decline", title: String(localized: "Pas cette fois"), options: []),
-            UNNotificationAction(identifier: "ignore", title: String(localized: "Ignorer cette app"), options: [])
+            } + [UNNotificationAction(identifier: ConversationAnswer.recordWithoutMeeting, title: String(localized: "Enregistrer sans événement"), options: [])]
+        return UNNotificationCategory(identifier: Self.category, actions: record + [
+            UNNotificationAction(identifier: ConversationAnswer.declineAction, title: String(localized: "Pas cette fois"), options: []),
+            UNNotificationAction(identifier: ConversationAnswer.ignoreAction, title: String(localized: "Ignorer cette app"), options: [])
         ], intentIdentifiers: [], options: [.customDismissAction])
     }
-    private func show(_ proposal: ConversationProposal?, meetings: [CalendarContext]) {
+    private func show(_ proposal: ConversationProposal?, meetings underWay: () -> [CalendarContext]) {
         guard proposal != shown else { return }
         shown = proposal
-        self.meetings = meetings
-        guard let proposal else { notifications.withdraw([Self.proposalID]); return }
+        guard let proposal else { meetings = []; notifications.withdraw([Self.proposalID]); return }
+        meetings = underWay()
+        if let handler { notifications.register([category(meetings: meetings)], handler: handler) }
         let content = UNMutableNotificationContent()
         content.title = String(localized: "Une conversation semble en cours")
-        if meetings.isEmpty {
-            content.body = String(localized: "\(proposal.app.name) utilise le micro. Cliquez pour l’enregistrer avec HWYD.")
-            content.categoryIdentifier = Self.category
-        } else {
-            content.body = String(localized: "\(proposal.app.name) utilise le micro. Cliquez pour choisir la réunion à enregistrer.")
-            content.categoryIdentifier = Self.meetingCategory
-            if let handler { notifications.register([category(Self.meetingCategory, meetings: meetings)], handler: handler) }
-        }
+        content.body = meetings.isEmpty
+            ? String(localized: "\(proposal.app.name) utilise le micro. Cliquez pour l’enregistrer avec HWYD.")
+            : String(localized: "\(proposal.app.name) utilise le micro. Cliquez pour choisir la réunion à enregistrer.")
+        content.categoryIdentifier = Self.category
         content.userInfo = ["proposal": proposal.id.uuidString]
         notifications.post(Self.proposalID, content)
     }

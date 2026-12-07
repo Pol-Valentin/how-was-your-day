@@ -236,18 +236,21 @@ public enum ConversationAnswer: Equatable, Sendable {
 
     public static let click = "com.apple.UNNotificationDefaultActionIdentifier"
     public static let dismiss = "com.apple.UNNotificationDismissActionIdentifier"
+    public static let recordWithoutMeeting = "record"
+    public static let declineAction = "decline"
+    public static let ignoreAction = "ignore"
     /// The notification's menu holds this many meetings at most.
     public static func offered(_ meetings: [CalendarContext]) -> [CalendarContext] { Array(meetings.prefix(3)) }
     public static func recordAction(_ index: Int) -> String { "record-meeting-\(index)" }
 
     public init(action: String, meetings: [CalendarContext]) {
-        let offered = Self.offered(meetings)
         switch action {
         case Self.click: self = meetings.isEmpty ? .record(nil, reveal: true) : .choose(meetings)
-        case "record": self = .record(nil, reveal: false)
-        case "decline", Self.dismiss: self = .decline
-        case "ignore": self = .ignore
+        case Self.recordWithoutMeeting: self = .record(nil, reveal: false)
+        case Self.declineAction, Self.dismiss: self = .decline
+        case Self.ignoreAction: self = .ignore
         default:
+            let offered = Self.offered(meetings)
             let index = offered.indices.first { Self.recordAction($0) == action }
             self = index.map { .record(offered[$0], reveal: false) } ?? .none
         }

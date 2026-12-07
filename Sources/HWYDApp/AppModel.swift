@@ -15,7 +15,7 @@ final class AppModel: ObservableObject {
     var sessionLibrary: SessionLibrary { workspace.library }
     /// What the library shows, pending edits included.
     var recordings: [Recording] { sessionLibrary.recordings }
-    @Published var selectedID: UUID? { didSet { if oldValue != selectedID { trimSessionID = nil } } }
+    @Published var selectedID: UUID? { didSet { if oldValue != selectedID { trimSessionID = nil }; proposedMeetings = nil } }
     @Published var search = ""
     @Published var kindFilter: SessionKind?
     @Published private(set) var editingTimeline: UUID?
@@ -271,8 +271,6 @@ final class AppModel: ObservableObject {
         proposedMeetings = meetings
         showWindow?()
     }
-    /// The calendar's meetings under way, offered with a recording proposal.
-    private func meetingsInProgress() -> [CalendarContext] { MeetingRules.inProgress(calendar.upcoming, now: .now) }
     /// Never proposes `app` again; the list is corrected in the settings.
     func ignoreConversationApp(_ app: ConversationApp) {
         if !ignoredConversationApps.contains(app.id) { ignoredConversationApps.append(app.id) }
@@ -511,7 +509,7 @@ final class AppModel: ObservableObject {
         ]
         microphoneAlerts.follow(captureSession) { [weak self] in self?.showWindow?() }
         inactivityAlerts.follow(captureSession) { [weak self] in self?.showWindow?() }
-        conversationAlerts.follow(conversations) { [weak self] in self?.meetingsInProgress() ?? [] }
+        conversationAlerts.follow(conversations) { [weak self] in MeetingRules.inProgress(self?.calendar.upcoming ?? [], now: .now) }
             record: { [weak self] in self?.recordProposedConversation(meeting: $0, reveal: $1) }
             choose: { [weak self] in self?.chooseProposedMeeting(among: $0) }
             ignore: { [weak self] in self?.ignoreConversationApp($0) }
@@ -574,8 +572,8 @@ final class AppModel: ObservableObject {
     }
     var todayRecordings: [Recording] { filteredRecordings.filter { Calendar.current.isDateInToday($0.startedAt) } }
     var olderRecordings: [Recording] { filteredRecordings.filter { !Calendar.current.isDateInToday($0.startedAt) } }
-    func select(_ item: Recording) { trimSessionID = nil; leaveFreshTranscript(); showSettings = false; showNewSession = false; proposedMeetings = nil; stopPlayback(); playback.evidencePreview = nil; selectedID = item.id; activeTab = .defaultTab(for: item); playbackTime = 0; playback.activeSegmentIDs = []; mutedTracks = []; trackEnvelopes = [:] }
-    func library() { leaveFreshTranscript(); showSettings = false; showNewSession = false; proposedMeetings = nil; stopPlayback(); playback.evidencePreview = nil; selectedID = nil; search = "" }
+    func select(_ item: Recording) { trimSessionID = nil; leaveFreshTranscript(); showSettings = false; showNewSession = false; stopPlayback(); playback.evidencePreview = nil; selectedID = item.id; activeTab = .defaultTab(for: item); playbackTime = 0; playback.activeSegmentIDs = []; mutedTracks = []; trackEnvelopes = [:] }
+    func library() { leaveFreshTranscript(); showSettings = false; showNewSession = false; stopPlayback(); playback.evidencePreview = nil; selectedID = nil; search = "" }
     /// Shows the examples, with the adapters the root gives them. Nothing runs or waits meanwhile.
     func enterDemo() {
         guard activeCaptureID == nil, !work.isBusy, pendingRequests == 0, !hasUnsavedChanges else { return }
@@ -749,7 +747,7 @@ final class AppModel: ObservableObject {
     /// Opens the setup screen, or the running capture if there is one.
     func requestNewSession() {
         if let active = activeCapture { select(active); showWindow?(); return }
-        showSettings = false; proposedMeetings = nil; stopPlayback(); selectedID = nil
+        showSettings = false; stopPlayback(); selectedID = nil
         newSessionTitle = ""; newSessionLanguage = SpeechLanguage.automatic
         newSessionMicrophone = captureSession.preferredMicrophone(in: workspace.capture.microphones.current)
         showNewSession = true
@@ -764,7 +762,7 @@ final class AppModel: ObservableObject {
         // Without the setup screen (shortcut, calendar), the session records the remembered microphone, if present.
         let request = CaptureRequest(kind: kind, title: title, meeting: meeting, language: language, microphone: microphone,
                                      consentAnnouncedAt: consentAnnouncedAt)
-        showSettings = false; showNewSession = false; proposedMeetings = nil
+        showSettings = false; showNewSession = false
         stopPlayback(); isStarting = true
         let workspace = workspace
         return Task {
@@ -808,7 +806,7 @@ final class AppModel: ObservableObject {
     @discardableResult
     func resumeRecording(_ id: UUID, reveal: Bool = true) -> Task<Void, Never> {
         guard activeCaptureID == nil, !isStarting else { if reveal { showWindow?() }; return Task {} }
-        showSettings = false; showNewSession = false; proposedMeetings = nil
+        showSettings = false; showNewSession = false
         stopPlayback(); isStarting = true
         let workspace = workspace
         return Task {
