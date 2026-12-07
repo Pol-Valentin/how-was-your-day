@@ -577,6 +577,22 @@
         }
       }
     },
+    "%@ utilise le micro. Cliquez pour choisir la réunion à enregistrer.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ is using the microphone. Click to choose the meeting to record."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ utilise le micro. Cliquez pour choisir la réunion à enregistrer."
+          }
+        }
+      }
+    },
     "%@ utilise le micro. Cliquez pour l’enregistrer avec HWYD.": {
       "localizations": {
         "en": {
@@ -5233,6 +5249,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enregistrer sans rejoindre"
+          }
+        }
+      }
+    },
+    "Enregistrer sans événement": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Record without an event"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrer sans événement"
+          }
+        }
+      }
+    },
+    "Enregistrer « %@ »": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Record “%@”"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrer « %@ »"
           }
         }
       }
@@ -9905,6 +9953,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quand une autre app garde le micro ouvert plus de 8 secondes (visio, appel), HWYD propose par une notification d’enregistrer. Rien n’est enregistré sans votre réponse. HWYD regarde seulement quelles apps utilisent le micro : il ne l’ouvre pas et n’écoute rien."
+          }
+        }
+      }
+    },
+    "Quelle réunion enregistrer ?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Which meeting to record?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quelle réunion enregistrer ?"
           }
         }
       }

@@ -224,3 +224,32 @@ extension SettingKey where Value == [String] {
     /// Identifiers of the applications whose conversations are never proposed for recording.
     public static var ignoredConversationApps: Self { .init("capture.ignoredConversationApps", default: []) }
 }
+
+/// An answer to a recording proposal, read from the notification's action and the meetings of
+/// the calendar under way when it was shown. A click asks which meeting when there is one.
+public enum ConversationAnswer: Equatable, Sendable {
+    case record(CalendarContext?, reveal: Bool)
+    case choose([CalendarContext])
+    case decline
+    case ignore
+    case none
+
+    public static let click = "com.apple.UNNotificationDefaultActionIdentifier"
+    public static let dismiss = "com.apple.UNNotificationDismissActionIdentifier"
+    /// The notification's menu holds this many meetings at most.
+    public static func offered(_ meetings: [CalendarContext]) -> [CalendarContext] { Array(meetings.prefix(3)) }
+    public static func recordAction(_ index: Int) -> String { "record-meeting-\(index)" }
+
+    public init(action: String, meetings: [CalendarContext]) {
+        let offered = Self.offered(meetings)
+        switch action {
+        case Self.click: self = meetings.isEmpty ? .record(nil, reveal: true) : .choose(meetings)
+        case "record": self = .record(nil, reveal: false)
+        case "decline", Self.dismiss: self = .decline
+        case "ignore": self = .ignore
+        default:
+            let index = offered.indices.first { Self.recordAction($0) == action }
+            self = index.map { .record(offered[$0], reveal: false) } ?? .none
+        }
+    }
+}

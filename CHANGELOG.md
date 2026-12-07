@@ -14,6 +14,7 @@ Entries describe what a user observes. The detailed release notes published on G
 - Settings › Data lists sessions that still keep their audio past the retention delay (unnamed voices, missing or empty transcript, failed or running transcription, playback, or erasure within the hour), with their size, reason, and direct « Ouvrir » and « Effacer l’audio… » actions.
 - HWYD offers to record when another app keeps the microphone open for more than 8 seconds, such as a video meeting or a call: a notification names the app, with « Enregistrer » and « Pas cette fois ». Nothing is recorded without your answer, and HWYD does not open the microphone to find out. One offer per conversation; Settings > Audio & Voice > « Proposer d’enregistrer quand une app utilise le micro » turns it off.
 - « Ignorer cette app », on the offer to record, never offers that app again. The ignored apps are listed in Settings > Audio & Voice, with « Ne plus ignorer ».
+- While calendar meetings are under way, the offer to record lets you choose one of them or « Enregistrer sans événement »: from the notification's options, or in HWYD after a click. The session is then named after the meeting, with its participants.
 - During a recording, HWYD asks « Vous avez fini ? » 1 minute after the call ended, once its app uses neither the microphone nor the sound, and stops 2 minutes later without an answer. « Pas encore » keeps recording. It follows « Proposer d’arrêter quand personne ne parle ».
 
 ### Changed

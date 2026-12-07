@@ -1,6 +1,7 @@
 import AppKit
 import Foundation
 import AVFoundation
+@preconcurrency import UserNotifications
 import HWYDCore
 
 @MainActor enum InteractionChecks {
@@ -780,6 +781,34 @@ import HWYDCore
         func close() { closed = true }
         func open() { closed = false; waiters.forEach { $0.resume() }; waiters = [] }
     }
+    /// A click on a proposal while meetings are under way asks which one: the choice records it,
+    /// « Sans événement » records without one, and leaving the card records nothing.
+    private static func checkProposedMeetingChoice() async throws {
+        guard ConversationAnswer.click == UNNotificationDefaultActionIdentifier, ConversationAnswer.dismiss == UNNotificationDismissActionIdentifier else {
+            throw CaptureFailure(message: "Proposal answers must use the system's click and dismiss identifiers")
+        }
+        let model = AppModel(environment: .preview())
+        let start = Date(timeIntervalSince1970: 0)
+        let meetings = ["Point produit", "Revue"].map { CalendarContext(id: $0, title: $0, start: start, end: start.addingTimeInterval(3600), calendarTitle: "Travail") } // l10n:ignore
+        model.chooseProposedMeeting(among: meetings)
+        guard model.proposedMeetings == meetings, model.activeCaptureID == nil else { throw CaptureFailure(message: "A click must ask which meeting before recording") }
+        model.library()
+        guard model.proposedMeetings == nil, model.activeCaptureID == nil else { throw CaptureFailure(message: "Leaving the meeting choice must record nothing") }
+        model.chooseProposedMeeting(among: meetings)
+        await model.recordProposedConversation(meeting: meetings[1], reveal: true).value
+        guard let chosen = model.activeCapture, chosen.kind == .meeting, chosen.title == "Revue", model.proposedMeetings == nil else { // l10n:ignore
+            throw CaptureFailure(message: "The chosen meeting must name the session")
+        }
+        await model.stopCapture().value
+        model.newSessionKind = .exchange
+        model.chooseProposedMeeting(among: meetings)
+        await model.recordProposedConversation(meeting: nil, reveal: true).value
+        guard let plain = model.activeCapture, plain.kind == .exchange, model.proposedMeetings == nil else {
+            throw CaptureFailure(message: "Recording without a meeting must keep the last kind")
+        }
+        await model.stopCapture().value
+        print("Proposed conversation: meeting chosen, recorded without a meeting, choice left: PASS")
+    }
     /// The setup screen never records by itself, and toasts stack, deduplicate and expire.
     private static func checkNewSessionAndToasts() async throws {
         let model = AppModel(environment: .preview())
@@ -983,6 +1012,7 @@ import HWYDCore
         try await checkSessionDeletion(directory: directory.appendingPathComponent("deletion-test"))
         try await checkAudioRetention(directory: directory.appendingPathComponent("retention-test"))
         try await checkNewSessionAndToasts()
+        try await checkProposedMeetingChoice()
         try await checkSessionResume(directory: directory.appendingPathComponent("resume-test"))
         try await checkPostRecordingGuide(directory: directory.appendingPathComponent("post-recording-test"))
         try await checkMicrophoneSwitch(directory: directory.appendingPathComponent("microphone-test"))
