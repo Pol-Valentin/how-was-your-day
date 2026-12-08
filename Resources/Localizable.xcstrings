@@ -14088,18 +14088,18 @@
         }
       }
     },
-    "« Rejoindre et enregistrer » ouvre la visio et lance la capture ; « Enregistrer sans rejoindre » lance seulement la capture. Sans clic, aucun enregistrement. Le rappel s’affiche en haut à droite de l’écran, seulement quand HWYD est ouvert, et reste le temps choisi dans Réglages › Audio et voix.": {
+    "« Rejoindre et enregistrer » ouvre la visio et lance la capture ; « Enregistrer sans rejoindre » lance seulement la capture. Sans clic, aucun enregistrement. Le rappel s’affiche en haut au centre de l’écran, seulement quand HWYD est ouvert, et reste le temps choisi dans Réglages › Audio et voix.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "“Join and Record” opens the video call and starts recording; “Record Without Joining” only starts recording. Nothing is recorded without a click. The reminder shows at the top right of the screen, only while HWYD is open, and stays for the time chosen in Settings › Audio & Voice."
+            "value": "“Join and Record” opens the video call and starts recording; “Record Without Joining” only starts recording. Nothing is recorded without a click. The reminder shows at the top center of the screen, only while HWYD is open, and stays for the time chosen in Settings › Audio & Voice."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "« Rejoindre et enregistrer » ouvre la visio et lance la capture ; « Enregistrer sans rejoindre » lance seulement la capture. Sans clic, aucun enregistrement. Le rappel s’affiche en haut à droite de l’écran, seulement quand HWYD est ouvert, et reste le temps choisi dans Réglages › Audio et voix."
+            "value": "« Rejoindre et enregistrer » ouvre la visio et lance la capture ; « Enregistrer sans rejoindre » lance seulement la capture. Sans clic, aucun enregistrement. Le rappel s’affiche en haut au centre de l’écran, seulement quand HWYD est ouvert, et reste le temps choisi dans Réglages › Audio et voix."
           }
         }
       }

@@ -36,7 +36,7 @@ struct CalendarSettingsView: View {
                         if value { calendar.enableReminders() }
                         else { calendar.reminders = false; calendar.saveSettings() }
                     })).disabled(calendar.busy)
-                    HelpButton(text: String(localized: "« Rejoindre et enregistrer » ouvre la visio et lance la capture ; « Enregistrer sans rejoindre » lance seulement la capture. Sans clic, aucun enregistrement. Le rappel s’affiche en haut à droite de l’écran, seulement quand HWYD est ouvert, et reste le temps choisi dans Réglages › Audio et voix."))
+                    HelpButton(text: String(localized: "« Rejoindre et enregistrer » ouvre la visio et lance la capture ; « Enregistrer sans rejoindre » lance seulement la capture. Sans clic, aucun enregistrement. Le rappel s’affiche en haut au centre de l’écran, seulement quand HWYD est ouvert, et reste le temps choisi dans Réglages › Audio et voix."))
                 }
                 Picker("Prévenir", selection: Binding(get: { calendar.leadMinutes }, set: { calendar.leadMinutes = $0; calendar.saveSettings() })) {
                     Text("Au début").tag(0)
