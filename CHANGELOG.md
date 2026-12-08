@@ -49,6 +49,7 @@ Entries describe what a user observes. The detailed release notes published on G
 
 ### Changed
 - While voices named with their voice kept are memorized, or voices are recognized, the band under the player says so (« Mémorisation de la voix de … ») and its voice step runs again, before the summary. The sidebar shows the session at work instead of waiting, and « Traitement local… » beside « Voix » gives way to the same words.
+- Meeting reminders show in the same alert at the top right of the screen as the offer to record, instead of a macOS notification, and stay for the alert time chosen in Settings > Audio & Voice. They no longer need the permission to notify. They only show while HWYD is open; reminders scheduled as notifications by earlier versions are removed. « Tester une notification » becomes « Tester un rappel ».
 - A processing step with no percentage, such as the summary being written, shows a mark sweeping across its bar instead of a still segment. It stays still with Reduce Motion on.
 
 ## [1.2.0] - 2026-12-07

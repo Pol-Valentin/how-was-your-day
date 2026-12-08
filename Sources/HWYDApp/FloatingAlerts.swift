@@ -14,6 +14,7 @@ struct FloatingAlert: Identifiable {
         var primary = false
     }
     let id: String
+    var symbol = "waveform"
     let title: String
     let message: String
     let actions: [Action]
@@ -134,7 +135,7 @@ struct FloatingAlertCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top, spacing: 10) {
-                Image(systemName: "waveform").font(.system(size: Studio.Size.heading, weight: .semibold)).foregroundStyle(Studio.mint)
+                Image(systemName: alert.symbol).font(.system(size: Studio.Size.heading, weight: .semibold)).foregroundStyle(Studio.mint)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(alert.title).font(.system(size: Studio.Size.body, weight: .semibold))
                     Text(alert.message).font(.system(size: Studio.Size.body)).foregroundStyle(Studio.muted)

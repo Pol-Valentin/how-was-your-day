@@ -15,11 +15,20 @@ final class CalendarTests: XCTestCase {
         XCTAssertFalse(MeetingRules.isExcluded(title: "Architecture", keywords: "RH"))
         XCTAssertFalse(MeetingRules.isExcluded(title: "Standup", keywords: " , "))
     }
-    func testRemindersNeverReplayPastTimes() {
-        let now = Date(timeIntervalSince1970: 1_000)
-        XCTAssertEqual(MeetingRules.reminderDate(start: now.addingTimeInterval(600), minutes: 5, now: now), now.addingTimeInterval(300))
-        XCTAssertNil(MeetingRules.reminderDate(start: now.addingTimeInterval(60), minutes: 5, now: now))
-        XCTAssertEqual(MeetingRules.reminderDate(start: now.addingTimeInterval(60), minutes: 0, now: now), now.addingTimeInterval(60))
+    func testRemindersAreDueFromTheirTimeUntilAMinuteAfterTheStart() {
+        let now = Date(timeIntervalSince1970: 10_000)
+        func meeting(_ id: String, start: TimeInterval) -> CalendarContext {
+            CalendarContext(id: id, title: id, start: now.addingTimeInterval(start), end: now.addingTimeInterval(start + 1800), calendarTitle: "Travail")
+        }
+        let events = [meeting("in4", start: 240), meeting("in5", start: 300), meeting("in6", start: 360),
+                      meeting("started", start: -59), meeting("late", start: -60), meeting("in20", start: 1200)]
+        let five = MeetingRules.reminders(events, minutes: 5, now: now)
+        XCTAssertEqual(five.due.map(\.id), ["in4", "in5", "started"])
+        XCTAssertEqual(five.next, now.addingTimeInterval(60))
+        let atStart = MeetingRules.reminders(events, minutes: 0, now: now)
+        XCTAssertEqual(atStart.due.map(\.id), ["started"])
+        XCTAssertEqual(atStart.next, now.addingTimeInterval(240))
+        XCTAssertEqual(MeetingRules.reminders([], minutes: 5, now: now).next, nil)
     }
     func testMeetingsInProgressIncludeTheMinutesBeforeTheStartAndEndAtTheEnd() {
         let now = Date(timeIntervalSince1970: 10_000)
