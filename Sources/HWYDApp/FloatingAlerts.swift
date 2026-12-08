@@ -63,22 +63,36 @@ struct FloatingAlert: Identifiable {
     }
 }
 
-/// The panel holding the floating alerts, at the top right of the screen, over every space and
+/// The panel holding the floating alerts, at the top center of the screen, over every space and
 /// full-screen app. It never takes the focus from the call and asks to stay out of screen sharing.
 @MainActor final class FloatingAlertPanel {
     private let center: FloatingAlertCenter
     private var panel: NSPanel?
+    private var screen: NSScreen?
     private var changes: Set<AnyCancellable> = []
     init(center: FloatingAlertCenter) {
         self.center = center
-        center.$alerts.map(\.isEmpty).removeDuplicates().receive(on: DispatchQueue.main).sink { [weak self] empty in
-            MainActor.assumeIsolated { empty ? self?.hideAfterLastCard() : self?.show() }
-        }.store(in: &changes)
+        center.$alerts.map { $0.map(\.id) }.removeDuplicates().scan(([String](), [String]())) { ($0.1, $1) }
+            .receive(on: DispatchQueue.main).sink { [weak self] earlier, ids in
+                MainActor.assumeIsolated {
+                    if ids.isEmpty { self?.hideAfterLastCard() } else if !Set(ids).subtracting(earlier).isEmpty { self?.show() }
+                }
+            }.store(in: &changes)
         NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification).receive(on: DispatchQueue.main).sink { [weak self] _ in
             MainActor.assumeIsolated { self?.place() }
         }.store(in: &changes)
     }
+    /// Waits for the last card to slide away.
+    private func hideAfterLastCard() {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak self] in
+            MainActor.assumeIsolated { if self?.center.alerts.isEmpty == true { self?.panel?.orderOut(nil) } }
+        }
+    }
+    /// On the screen under the pointer when a card arrives: HWYD is in the background, so the main
+    /// screen may not be the one holding the call. Resizing keeps the panel on that screen.
     private func show() {
+        let pointer = NSEvent.mouseLocation
+        screen = NSScreen.screens.first { NSMouseInRect(pointer, $0.frame, false) } ?? NSScreen.main
         if panel == nil {
             let host = FirstClickHostingView(rootView: FloatingAlertStack(center: center))
             host.sizingOptions = []
@@ -90,19 +104,11 @@ struct FloatingAlert: Identifiable {
         place()
         panel?.orderFrontRegardless()
     }
-    /// Waits for the last card to slide away.
-    private func hideAfterLastCard() {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak self] in
-            MainActor.assumeIsolated { if self?.center.alerts.isEmpty == true { self?.panel?.orderOut(nil) } }
-        }
-    }
-    /// On the screen under the pointer: HWYD is in the background, so the main screen may not be
-    /// the one holding the call.
     private func place() {
         guard let panel, let size = panel.contentView?.fittingSize else { return }
-        let pointer = NSEvent.mouseLocation
-        guard let screen = (NSScreen.screens.first { NSMouseInRect(pointer, $0.frame, false) } ?? NSScreen.main)?.visibleFrame else { return }
-        let frame = NSRect(x: screen.maxX - size.width, y: screen.maxY - size.height, width: size.width, height: size.height)
+        if let screen, !NSScreen.screens.contains(screen) { self.screen = NSScreen.main }
+        guard let visible = (screen ?? NSScreen.main)?.visibleFrame else { return }
+        let frame = NSRect(x: (visible.midX - size.width / 2).rounded(), y: visible.maxY - size.height, width: size.width, height: size.height)
         guard frame != panel.frame else { return }
         panel.setFrame(frame, display: true)
     }
@@ -111,10 +117,10 @@ struct FloatingAlert: Identifiable {
 struct FloatingAlertStack: View {
     @ObservedObject var center: FloatingAlertCenter
     var body: some View {
-        VStack(alignment: .trailing, spacing: 10) {
+        VStack(spacing: 10) {
             ForEach(center.alerts) { alert in
                 FloatingAlertCard(alert: alert) { center.answer(alert.id, $0) }
-                    .transition(.move(edge: .trailing).combined(with: .opacity))
+                    .transition(.move(edge: .top).combined(with: .opacity))
             }
         }
         .padding(20)
