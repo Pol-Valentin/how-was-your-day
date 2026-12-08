@@ -169,10 +169,11 @@ extension SettingKey where Value == [String] {
 /// How long a floating alert stays without an answer: one of the offered choices, a minute
 /// otherwise, or until answered.
 public struct FloatingAlertLifetime: Equatable, Hashable, Sendable {
-    public static let choices = [30, 60, 120, 300, 0].map(FloatingAlertLifetime.init(seconds:))
+    private static let offered = [30, 60, 120, 300, 0]
+    public static let choices = offered.map(FloatingAlertLifetime.init(seconds:))
     public let seconds: Int
     public init(seconds: Int) {
-        self.seconds = [30, 60, 120, 300, 0].contains(seconds) ? seconds : SettingKey<Int>.floatingAlertSeconds.defaultValue
+        self.seconds = Self.offered.contains(seconds) ? seconds : SettingKey<Int>.floatingAlertSeconds.defaultValue
     }
     /// Nil until answered.
     public var duration: Duration? { seconds == 0 ? nil : .seconds(seconds) }

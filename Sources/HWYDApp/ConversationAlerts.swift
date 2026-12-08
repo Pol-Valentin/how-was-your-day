@@ -57,16 +57,16 @@ import HWYDCore
     }
     /// The card proposing to record the conversation `app` holds while `meetings` are under way.
     static func alert(_ app: ConversationApp, meetings: [CalendarContext], answer: @escaping @MainActor (String) -> Void) -> FloatingAlert {
-        let record = meetings.isEmpty
+        let recordActions = meetings.isEmpty
             ? [FloatingAlert.Action(id: ConversationAnswer.recordWithoutMeeting, title: String(localized: "conversation.record", defaultValue: "Enregistrer", comment: "Records the conversation another app holds"), primary: true)]
             : ConversationAnswer.offered(meetings).map { meeting in
                 FloatingAlert.Action(id: ConversationAnswer.recordAction(meeting), title: String(localized: "Enregistrer « \(meeting.title) »"), primary: true)
             } + [FloatingAlert.Action(id: ConversationAnswer.recordWithoutMeeting, title: String(localized: "Sans événement"))]
         return FloatingAlert(id: alertID, title: String(localized: "Une conversation semble en cours"),
                              message: String(localized: "\(app.name) utilise le micro."),
-                             actions: record + [
+                             actions: recordActions + [
                                 FloatingAlert.Action(id: ConversationAnswer.declineAction, title: String(localized: "Pas cette fois")),
                                 FloatingAlert.Action(id: ConversationAnswer.ignoreAction, title: String(localized: "Ignorer cette app"))
-                             ], answer: answer)
+                             ], opened: ConversationAnswer.click, closed: ConversationAnswer.dismiss, answer: answer)
     }
 }

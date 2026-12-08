@@ -941,22 +941,6 @@
         }
       }
     },
-    "%lld minutes": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld minutes"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld minutes"
-          }
-        }
-      }
-    },
     "%lld passage(s) masqué(s)": {
       "localizations": {
         "en": {
@@ -1377,38 +1361,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "**La réunion semble s’arrêter à %@** · la suite parle d’autre chose (%@)."
-          }
-        }
-      }
-    },
-    "1 minute": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 minute"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 minute"
-          }
-        }
-      }
-    },
-    "30 secondes": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "30 seconds"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "30 secondes"
           }
         }
       }

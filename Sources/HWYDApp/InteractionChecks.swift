@@ -816,9 +816,6 @@ import HWYDCore
     /// older proposal answers nothing. Unanswered, it leaves after its lifetime
     /// without declining; closing it declines; the conversation ending withdraws it.
     private static func checkConversationAnswers() async throws {
-        guard ConversationAnswer.click == FloatingAlert.opened, ConversationAnswer.dismiss == FloatingAlert.closed else {
-            throw CaptureFailure(message: "Proposal answers must use the floating alert's open and close actions")
-        }
         final class Log { var lines: [String] = []; var underWay: [CalendarContext] = []; var time: TimeInterval = 100 }
         let log = Log(), activity = FixedAudioActivity(), clock = ManualClock()
         let detector = ConversationDetector(activity: activity, policy: ConversationStartPolicy(settle: 8, release: 60, listening: 600), now: { log.time })
@@ -848,11 +845,11 @@ import HWYDCore
         log.underWay = [review]
         _ = propose("second")
         log.underWay = [product]
-        center.answer(ConversationAlerts.alertID, FloatingAlert.opened)
+        center.answer(ConversationAlerts.alertID, ConversationAnswer.click)
         log.underWay = []
         _ = propose("third")
         guard shown() == ["record", "decline", "ignore"] else { throw CaptureFailure(message: "Without a meeting the proposal records plainly: \(shown())") }
-        center.answer(ConversationAlerts.alertID, FloatingAlert.opened)
+        center.answer(ConversationAlerts.alertID, ConversationAnswer.click)
         _ = propose("fourth")
         center.answer(ConversationAlerts.alertID, "ignore")
         guard log.lines == ["record review false", "choose product", "record - true", "ignore fourth"] else {
@@ -866,7 +863,7 @@ import HWYDCore
         try await waitUntil("An unanswered proposal must leave after its lifetime without declining") { center.alerts.isEmpty && detector.proposal?.id == fifth }
         activity.report([]); log.time += 60; activity.report([])
         _ = propose("sixth")
-        center.answer(ConversationAlerts.alertID, FloatingAlert.closed)
+        center.answer(ConversationAlerts.alertID, ConversationAnswer.dismiss)
         guard center.alerts.isEmpty, detector.proposal == nil else { throw CaptureFailure(message: "Closing the proposal must decline it") }
         activity.report([]); log.time += 60; activity.report([])
         _ = propose("seventh")

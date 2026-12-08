@@ -5,7 +5,8 @@ import SwiftUI
 
 /// An alert shown over every app in a floating panel, its answers in sight: the user is in a call,
 /// not in HWYD. `answer` receives the identifier of the action chosen, `opened` for a click on the
-/// card and `closed` for its close button; an alert that expires or is withdrawn answers nothing.
+/// card when it has one, and `closed` for its close button; an alert that expires or is withdrawn
+/// answers nothing.
 struct FloatingAlert: Identifiable {
     struct Action: Identifiable, Equatable {
         let id: String
@@ -13,12 +14,12 @@ struct FloatingAlert: Identifiable {
         /// Main answers stack in full width; the others share a row.
         var primary = false
     }
-    static let opened = "open"
-    static let closed = "close"
     let id: String
     let title: String
     let message: String
     let actions: [Action]
+    var opened: String?
+    let closed: String
     let answer: @MainActor (String) -> Void
 }
 
@@ -71,8 +72,8 @@ struct FloatingAlert: Identifiable {
     private var changes: Set<AnyCancellable> = []
     init(center: FloatingAlertCenter) {
         self.center = center
-        center.$alerts.receive(on: DispatchQueue.main).sink { [weak self] alerts in
-            MainActor.assumeIsolated { alerts.isEmpty ? self?.panel?.orderOut(nil) : self?.show() }
+        center.$alerts.map(\.isEmpty).removeDuplicates().receive(on: DispatchQueue.main).sink { [weak self] empty in
+            MainActor.assumeIsolated { empty ? self?.panel?.orderOut(nil) : self?.show() }
         }.store(in: &changes)
         NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification).receive(on: DispatchQueue.main).sink { [weak self] _ in
             MainActor.assumeIsolated { self?.place() }
@@ -83,13 +84,8 @@ struct FloatingAlert: Identifiable {
             let host = FirstClickHostingView(rootView: FloatingAlertStack(center: center))
             host.sizingOptions = []
             host.onResize = { [weak self] in self?.place() }
-            let panel = OverlayPanel(contentRect: NSRect(origin: .zero, size: host.fittingSize), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
-            panel.isFloatingPanel = true; panel.level = .floating; panel.hidesOnDeactivate = false
-            panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
-            panel.isReleasedWhenClosed = false; panel.isMovable = false
+            let panel = OverlayPanel(floating: host)
             panel.sharingType = .none
-            panel.backgroundColor = .clear; panel.isOpaque = false; panel.hasShadow = false
-            panel.contentView = host
             self.panel = panel
         }
         place()
@@ -97,7 +93,9 @@ struct FloatingAlert: Identifiable {
     }
     private func place() {
         guard let panel, let size = panel.contentView?.fittingSize, let screen = NSScreen.main?.visibleFrame else { return }
-        panel.setFrame(NSRect(x: screen.maxX - size.width, y: screen.maxY - size.height, width: size.width, height: size.height), display: true)
+        let frame = NSRect(x: screen.maxX - size.width, y: screen.maxY - size.height, width: size.width, height: size.height)
+        guard frame != panel.frame else { return }
+        panel.setFrame(frame, display: true)
     }
 }
 
@@ -127,7 +125,7 @@ struct FloatingAlertCard: View {
                     Text(alert.message).font(.system(size: Studio.Size.body)).foregroundStyle(Studio.muted)
                         .fixedSize(horizontal: false, vertical: true)
                 }.frame(maxWidth: .infinity, alignment: .leading)
-                Button { answer(FloatingAlert.closed) } label: {
+                Button { answer(alert.closed) } label: {
                     Image(systemName: "xmark").font(.system(size: Studio.Size.caption, weight: .semibold)).frame(width: 18, height: 18).contentShape(Rectangle())
                 }.buttonStyle(.plain).foregroundStyle(Studio.muted).accessibilityLabel("Fermer")
             }
@@ -152,18 +150,13 @@ struct FloatingAlertCard: View {
         .shadow(color: .black.opacity(0.22), radius: 16, y: 6)
         .foregroundStyle(Studio.text)
         .contentShape(RoundedRectangle(cornerRadius: 12))
-        .onTapGesture { answer(FloatingAlert.opened) }
+        .onTapGesture { if let opened = alert.opened { answer(opened) } }
         .accessibilityElement(children: .contain)
     }
 }
 
 extension FloatingAlertLifetime {
     var title: String {
-        switch seconds {
-        case 0: String(localized: "Jusqu’à ma réponse")
-        case 30: String(localized: "30 secondes")
-        case 60: String(localized: "1 minute")
-        default: String(localized: "\(seconds / 60) minutes")
-        }
+        duration?.formatted(.units(allowed: [.minutes, .seconds], width: .wide)) ?? String(localized: "Jusqu’à ma réponse")
     }
 }

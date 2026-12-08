@@ -240,7 +240,7 @@ public enum ConversationAnswer: Equatable, Sendable {
     public static let recordWithoutMeeting = "record"
     public static let declineAction = "decline"
     public static let ignoreAction = "ignore"
-    /// The notification's menu holds this many meetings at most.
+    /// The alert offers this many meetings at most.
     public static func offered(_ meetings: [CalendarContext]) -> [CalendarContext] { Array(meetings.prefix(3)) }
     public static func recordAction(_ meeting: CalendarContext) -> String { "record-meeting." + meeting.id }
 
