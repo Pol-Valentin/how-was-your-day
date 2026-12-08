@@ -39,9 +39,14 @@ import HWYDCore
         alerts.show(card(id: Self.testID, title: String(localized: "HWYD · Rappel de test"),
                          message: String(localized: "Les rappels sont prêts. Ce test ne démarre aucun enregistrement."), actions: [], meeting: nil))
     }
+    /// Takes the reminders away; those already shown stay shown, so turning reminders back on does
+    /// not bring them back.
+    func hide() {
+        alerts.withdraw { $0.hasPrefix(Self.prefix) || $0 == Self.testID }
+    }
     func clear() {
         shown = []
-        alerts.withdraw { $0.hasPrefix(Self.prefix) || $0 == Self.testID }
+        hide()
     }
     private func card(id: String, title: String, message: String, actions: [FloatingAlert.Action], meeting: String?) -> FloatingAlert {
         FloatingAlert(id: id, symbol: "calendar", title: title, message: message, actions: actions, opened: Answer.open, closed: Answer.close) { [weak self] action in

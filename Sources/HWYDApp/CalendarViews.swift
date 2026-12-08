@@ -44,7 +44,6 @@ struct CalendarSettingsView: View {
                 }
                 Button("Tester un rappel") { calendar.sendTestReminder() }
                     .buttonStyle(StudioButtonStyle()).disabled(!calendar.reminders)
-                Text(calendar.reminderStatus).font(.system(size: Studio.Size.caption)).foregroundStyle(Studio.muted)
             }
         }.padding(18).frame(maxWidth: .infinity, alignment: .leading).background(Studio.surface, in: RoundedRectangle(cornerRadius: 8))
             .onAppear { appliedExclusions = calendar.excludedKeywords }

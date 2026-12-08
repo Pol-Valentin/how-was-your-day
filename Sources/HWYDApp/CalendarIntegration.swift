@@ -14,7 +14,6 @@ import HWYDCore
     @Published var calendars: [CalendarChoice] = []
     @Published var upcoming: [CalendarContext] = []
     @Published var status = String(localized: "Non connecté")
-    @Published var reminderStatus = ""
     @Published var busy = false
     /// Called with the event and whether to open its video link, or nil to only show the app.
     var onAction: ((CalendarContext?, Bool) -> Void)?
@@ -25,6 +24,8 @@ import HWYDCore
     private var eventStore: EKEventStore?
     private var timer: Timer?
     private var observer: NSObjectProtocol?
+    /// Keeps App Nap from delaying the refresh that shows reminders while they are on.
+    private var awake: NSObjectProtocol?
     private var refreshing = false
     /// Reminders scheduled as system notifications by earlier versions.
     static let legacyPrefix = "hwyd.meeting."
@@ -53,7 +54,7 @@ import HWYDCore
         // Legacy clicks suppressed an occurrence even after its recording was deleted.
         // Calendar reminders are independent of capture history.
         settings.remove(.calendarHandled)
-        clearLegacyReminders()
+        if !settings.value(.calendarLegacyRemindersCleared) { clearLegacyReminders(); settings.set(true, for: .calendarLegacyRemindersCleared) }
         timer = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in
             Task { @MainActor in await self?.refresh() }
         }
@@ -66,7 +67,7 @@ import HWYDCore
         active = false; timer?.invalidate(); timer = nil
         if let observer { NotificationCenter.default.removeObserver(observer); self.observer = nil }
         upcoming = []; calendars = []; eventStore = nil
-        reminderAlerts?.clear()
+        reminderAlerts?.clear(); stayAwake(false)
     }
     /// Asks for calendar access. The first time it is granted, meeting reminders are turned on as well;
     /// someone who chose before keeps their choice.
@@ -147,12 +148,19 @@ import HWYDCore
     }
     /// Run with each refresh, every 30 s: a reminder may show up to 30 s after its time.
     private func remind() {
-        if reminders { reminderAlerts?.update(upcoming, minutes: leadMinutes, now: Date()) } else { reminderAlerts?.clear() }
+        stayAwake(reminders)
+        if reminders { reminderAlerts?.update(upcoming, minutes: leadMinutes, now: Date()) } else { reminderAlerts?.hide() }
+    }
+    private func stayAwake(_ on: Bool) {
+        if on, awake == nil {
+            awake = ProcessInfo.processInfo.beginActivity(options: .userInitiatedAllowingIdleSystemSleep, reason: "Meeting reminders")
+        } else if !on, let awake {
+            ProcessInfo.processInfo.endActivity(awake); self.awake = nil
+        }
     }
     func sendTestReminder() {
         guard allowed, active, reminders else { return }
         reminderAlerts?.showTest()
-        reminderStatus = String(localized: "Rappel de test affiché en haut à droite de l’écran.")
     }
     /// `join` opens the event's video link before recording; otherwise HWYD only records.
     func activate(_ id: String, join: Bool = true) {

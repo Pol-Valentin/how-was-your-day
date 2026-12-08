@@ -10117,22 +10117,6 @@
         }
       }
     },
-    "Rappel de test affiché en haut à droite de l’écran.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Test reminder shown at the top right of the screen."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rappel de test affiché en haut à droite de l’écran."
-          }
-        }
-      }
-    },
     "Rappeler avant les réunions": {
       "localizations": {
         "en": {
