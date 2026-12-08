@@ -22,13 +22,8 @@ final class CalendarTests: XCTestCase {
         }
         let events = [meeting("in4", start: 240), meeting("in5", start: 300), meeting("in6", start: 360),
                       meeting("started", start: -59), meeting("late", start: -60), meeting("in20", start: 1200)]
-        let five = MeetingRules.reminders(events, minutes: 5, now: now)
-        XCTAssertEqual(five.due.map(\.id), ["in4", "in5", "started"])
-        XCTAssertEqual(five.next, now.addingTimeInterval(60))
-        let atStart = MeetingRules.reminders(events, minutes: 0, now: now)
-        XCTAssertEqual(atStart.due.map(\.id), ["started"])
-        XCTAssertEqual(atStart.next, now.addingTimeInterval(240))
-        XCTAssertEqual(MeetingRules.reminders([], minutes: 5, now: now).next, nil)
+        XCTAssertEqual(MeetingRules.dueReminders(events, minutes: 5, now: now).map(\.id), ["in4", "in5", "started"])
+        XCTAssertEqual(MeetingRules.dueReminders(events, minutes: 0, now: now).map(\.id), ["started"])
     }
     func testMeetingsInProgressIncludeTheMinutesBeforeTheStartAndEndAtTheEnd() {
         let now = Date(timeIntervalSince1970: 10_000)

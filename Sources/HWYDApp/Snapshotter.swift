@@ -251,7 +251,7 @@ private typealias StillClock = ManualClock
                    size: .init(width: 420, height: meetings.isEmpty ? 190 : 260), to: directory.appendingPathComponent("\(name).png"))
         }
         let reminders = FloatingAlertCenter(lifetime: FloatingAlertLifetime(seconds: 0))
-        _ = CalendarReminders(alerts: reminders) { _, _ in } open: {}.update([
+        CalendarReminders(alerts: reminders) { _, _ in } open: {}.update([
             .init(id: "preview-online", title: "Point produit", start: hour.addingTimeInterval(3600), end: hour.addingTimeInterval(5400), calendarTitle: "Travail", meetingURL: URL(string: "https://meet.google.com/abc-defg-hij")),
             .init(id: "preview-room", title: "Atelier en salle", start: hour.addingTimeInterval(3600), end: hour.addingTimeInterval(5400), calendarTitle: "Travail")
         ], minutes: 5, now: hour.addingTimeInterval(3400)) // l10n:ignore

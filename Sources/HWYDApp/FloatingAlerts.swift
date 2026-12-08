@@ -57,6 +57,9 @@ struct FloatingAlert: Identifiable {
         timers.removeValue(forKey: id)?.cancel()
         alerts.removeAll { $0.id == id }
     }
+    func withdraw(where condition: (String) -> Bool) {
+        for alert in alerts where condition(alert.id) { withdraw(alert.id) }
+    }
     func answer(_ id: String, _ action: String) {
         guard let alert = alerts.first(where: { $0.id == id }) else { return }
         withdraw(id)

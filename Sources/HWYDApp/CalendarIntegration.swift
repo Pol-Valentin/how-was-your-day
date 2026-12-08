@@ -24,9 +24,7 @@ import HWYDCore
     private var active = false
     private var eventStore: EKEventStore?
     private var timer: Timer?
-    private var nextReminder: Timer?
     private var observer: NSObjectProtocol?
-    private var wake: NSObjectProtocol?
     private var refreshing = false
     /// Reminders scheduled as system notifications by earlier versions.
     static let legacyPrefix = "hwyd.meeting."
@@ -62,15 +60,11 @@ import HWYDCore
         observer = NotificationCenter.default.addObserver(forName: .EKEventStoreChanged, object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor in await self?.refresh() }
         }
-        wake = NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in
-            Task { @MainActor in await self?.refresh() }
-        }
         Task { await refresh() }
     }
     func suspend() {
-        active = false; timer?.invalidate(); timer = nil; nextReminder?.invalidate(); nextReminder = nil
+        active = false; timer?.invalidate(); timer = nil
         if let observer { NotificationCenter.default.removeObserver(observer); self.observer = nil }
-        if let wake { NSWorkspace.shared.notificationCenter.removeObserver(wake); self.wake = nil }
         upcoming = []; calendars = []; eventStore = nil
         reminderAlerts?.clear()
     }
@@ -143,23 +137,17 @@ import HWYDCore
     }
     func refresh() async {
         guard allowed, active, !refreshing else { return }
-        refreshing = true; defer { refreshing = false }
-        guard enabled else { upcoming = []; status = String(localized: "Non connecté"); remind(); return }
+        refreshing = true; defer { refreshing = false; remind() }
+        guard enabled else { upcoming = []; status = String(localized: "Non connecté"); return }
         guard EKEventStore.authorizationStatus(for: .event) == .fullAccess else {
-            upcoming = []; calendars = []; status = String(localized: "Accès calendrier requis dans les réglages macOS."); remind(); return
+            upcoming = []; calendars = []; status = String(localized: "Accès calendrier requis dans les réglages macOS."); return
         }
         upcoming = events(now: Date())
         status = calendars.isEmpty ? String(localized: "Aucun calendrier. Ajoutez votre compte Google dans Calendrier → Ajouter un compte.") : selectedCalendars.isEmpty ? String(localized: "Choisissez les calendriers à suivre.") : String(localized: "\(upcoming.count) réunion(s) dans les 7 prochains jours")
-        remind()
     }
-    /// Shows the reminders due now and wakes up for the next one.
+    /// Run with each refresh, every 30 s: a reminder may show up to 30 s after its time.
     private func remind() {
-        nextReminder?.invalidate(); nextReminder = nil
-        guard reminders else { reminderAlerts?.clear(); return }
-        guard let next = reminderAlerts?.update(upcoming, minutes: leadMinutes, now: Date()) else { return }
-        nextReminder = Timer.scheduledTimer(withTimeInterval: max(1, next.timeIntervalSinceNow), repeats: false) { [weak self] _ in
-            Task { @MainActor in await self?.refresh() }
-        }
+        if reminders { reminderAlerts?.update(upcoming, minutes: leadMinutes, now: Date()) } else { reminderAlerts?.clear() }
     }
     func sendTestReminder() {
         guard allowed, active, reminders else { return }

@@ -7,48 +7,47 @@ import HWYDCore
 @MainActor final class CalendarReminders {
     static let prefix = "calendar.reminder."
     static let testID = "calendar.reminder-test"
+    private enum Answer {
+        static let open = "open", close = "close", record = "record", joinRecord = "join-record"
+    }
     private let alerts: FloatingAlertCenter
     private let activate: @MainActor (_ id: String, _ join: Bool) -> Void
     private let open: @MainActor () -> Void
+    /// Closed or expired reminders leave the center: this keeps them from coming back.
     private var shown: Set<String> = []
 
     init(alerts: FloatingAlertCenter, activate: @escaping @MainActor (String, Bool) -> Void, open: @escaping @MainActor () -> Void) {
         self.alerts = alerts; self.activate = activate; self.open = open
     }
-    /// Shows the reminders due at `now` among `events`, `minutes` before each start, and returns
-    /// the time of the next one.
-    func update(_ events: [CalendarContext], minutes: Int, now: Date) -> Date? {
-        let ids = Set(events.map(\.id))
+    /// Shows the reminders due at `now` among `events`, `minutes` before each start.
+    func update(_ events: [CalendarContext], minutes: Int, now: Date) {
+        let ids = Set(events.map { Self.prefix + $0.id })
         shown.formIntersection(ids)
-        for alert in alerts.alerts where alert.id.hasPrefix(Self.prefix) && !ids.contains(String(alert.id.dropFirst(Self.prefix.count))) {
-            alerts.withdraw(alert.id)
+        alerts.withdraw { $0.hasPrefix(Self.prefix) && !ids.contains($0) }
+        for event in MeetingRules.dueReminders(events, minutes: minutes, now: now) where shown.insert(Self.prefix + event.id).inserted {
+            let online = event.meetingURL != nil
+            alerts.show(card(id: Self.prefix + event.id, title: String(localized: "Une réunion va commencer"),
+                             message: String(localized: "« \(event.title) » à \(event.start.formatted(date: .omitted, time: .shortened))."),
+                             actions: online
+                                ? [.init(id: Answer.joinRecord, title: String(localized: "Rejoindre et enregistrer"), primary: true),
+                                   .init(id: Answer.record, title: String(localized: "Enregistrer sans rejoindre"))]
+                                : [.init(id: Answer.record, title: String(localized: "Enregistrer la réunion"), primary: true)],
+                             meeting: event.id))
         }
-        let reminders = MeetingRules.reminders(events, minutes: minutes, now: now)
-        for event in reminders.due where shown.insert(event.id).inserted {
-            alerts.show(alert(event))
-        }
-        return reminders.next
     }
     func showTest() {
-        alerts.show(FloatingAlert(id: Self.testID, symbol: "calendar", title: String(localized: "HWYD · Rappel de test"),
-                                  message: String(localized: "Les rappels sont prêts. Ce test ne démarre aucun enregistrement."),
-                                  actions: [], opened: "open", closed: "close") { [weak self] in if $0 == "open" { self?.open() } })
+        alerts.show(card(id: Self.testID, title: String(localized: "HWYD · Rappel de test"),
+                         message: String(localized: "Les rappels sont prêts. Ce test ne démarre aucun enregistrement."), actions: [], meeting: nil))
     }
     func clear() {
         shown = []
-        for alert in alerts.alerts where alert.id.hasPrefix(Self.prefix) || alert.id == Self.testID { alerts.withdraw(alert.id) }
+        alerts.withdraw { $0.hasPrefix(Self.prefix) || $0 == Self.testID }
     }
-    private func alert(_ event: CalendarContext) -> FloatingAlert {
-        let actions = event.meetingURL == nil
-            ? [FloatingAlert.Action(id: "record", title: String(localized: "Enregistrer la réunion"), primary: true)]
-            : [FloatingAlert.Action(id: "join-record", title: String(localized: "Rejoindre et enregistrer"), primary: true),
-               FloatingAlert.Action(id: "record", title: String(localized: "Enregistrer sans rejoindre"))]
-        return FloatingAlert(id: Self.prefix + event.id, symbol: "calendar", title: String(localized: "Une réunion va commencer"),
-                             message: String(localized: "« \(event.title) » à \(event.start.formatted(date: .omitted, time: .shortened))."),
-                             actions: actions, opened: "open", closed: "close") { [weak self] action in
+    private func card(id: String, title: String, message: String, actions: [FloatingAlert.Action], meeting: String?) -> FloatingAlert {
+        FloatingAlert(id: id, symbol: "calendar", title: title, message: message, actions: actions, opened: Answer.open, closed: Answer.close) { [weak self] action in
             switch action {
-            case "join-record", "record": self?.activate(event.id, action == "join-record")
-            case "open": self?.open()
+            case Answer.joinRecord, Answer.record: if let meeting { self?.activate(meeting, action == Answer.joinRecord) }
+            case Answer.open: self?.open()
             default: break
             }
         }

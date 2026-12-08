@@ -44,12 +44,10 @@ public enum MeetingRules {
         events.filter { $0.start.addingTimeInterval(-early) <= now && now < $0.end }
     }
     /// The meetings whose reminder, `minutes` before their start, is due at `now`: until a minute
-    /// after the start, so a reminder missed while the Mac slept still shows as the meeting begins.
-    /// `next` is the time of the next reminder to come.
-    public static func reminders(_ events: [CalendarContext], minutes: Int, now: Date) -> (due: [CalendarContext], next: Date?) {
+    /// after the start, so a reminder missed while the Mac slept, or between two refreshes, still
+    /// shows as the meeting begins.
+    public static func dueReminders(_ events: [CalendarContext], minutes: Int, now: Date) -> [CalendarContext] {
         let lead = Double(max(0, minutes)) * 60
-        let due = events.filter { $0.start.addingTimeInterval(-lead) <= now && now < $0.start.addingTimeInterval(60) }
-        let next = events.map { $0.start.addingTimeInterval(-lead) }.filter { $0 > now }.min()
-        return (due, next)
+        return events.filter { $0.start.addingTimeInterval(-lead) <= now && now < $0.start.addingTimeInterval(60) }
     }
 }
