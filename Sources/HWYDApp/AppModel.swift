@@ -322,6 +322,9 @@ final class AppModel: ObservableObject {
     @Published var ignoredConversationApps: [String] = [] {
         didSet { workspace.settings.set(ignoredConversationApps, for: .ignoredConversationApps); updateConversationDetection() }
     }
+    @Published var floatingAlertLifetime = FloatingAlertLifetime(seconds: SettingKey<Int>.floatingAlertSeconds.defaultValue) {
+        didSet { floatingAlerts.lifetime = floatingAlertLifetime; workspace.settings.set(floatingAlertLifetime.seconds, for: .floatingAlertSeconds) }
+    }
     @Published var recordingOverlay = RecordingOverlayLayout.hidden {
         didSet { workspace.settings.set(recordingOverlay, for: .recordingOverlay) }
     }
@@ -416,8 +419,10 @@ final class AppModel: ObservableObject {
     let inactivityAlerts: InactivityAlerts
     /// Sees the conversations other applications seem to hold; it proposes, it never records.
     let conversations: ConversationDetector
-    /// The proposal to record such a conversation, as a system notification.
+    /// The proposal to record such a conversation, as a floating alert.
     let conversationAlerts: ConversationAlerts
+    /// Alerts shown over every app while the user is in a call.
+    let floatingAlerts: FloatingAlertCenter
     /// The guided tour, over the preferences read at start.
     let onboarding: OnboardingGuide
     private var onboardingChanges: AnyCancellable?
@@ -444,7 +449,8 @@ final class AppModel: ObservableObject {
         microphoneAlerts = MicrophoneAlerts(notifications: systemNotifications)
         inactivityAlerts = InactivityAlerts(notifications: systemNotifications)
         conversations = ConversationDetector(activity: environment.audioActivity, enabled: false, now: environment.clock)
-        conversationAlerts = ConversationAlerts(notifications: systemNotifications)
+        floatingAlerts = FloatingAlertCenter(lifetime: FloatingAlertLifetime(seconds: preferences.value(.floatingAlertSeconds)))
+        conversationAlerts = ConversationAlerts(alerts: floatingAlerts)
         calendar = CalendarIntegration(settings: preferences, allowed: environment.usesSystem, notifications: systemNotifications)
         onboarding = OnboardingGuide(settings: preferences)
         coordinator = environment.coordinator
@@ -458,6 +464,7 @@ final class AppModel: ObservableObject {
         conversationDetection = preferences.value(.conversationDetection)
         ignoredConversationApps = preferences.value(.ignoredConversationApps)
         recordingOverlay = preferences.value(.recordingOverlay)
+        floatingAlertLifetime = FloatingAlertLifetime(seconds: preferences.value(.floatingAlertSeconds))
         if let data = preferences.value(.recordingShortcut) {
             recordingShortcut = data.isEmpty ? nil : (try? JSONDecoder().decode(RecordingShortcut.self, from: data)) ?? .standard
         }

@@ -225,7 +225,7 @@ extension SettingKey where Value == [String] {
     public static var ignoredConversationApps: Self { .init("capture.ignoredConversationApps", default: []) }
 }
 
-/// An answer to a recording proposal, read from the notification's action. Its menu offers the
+/// An answer to a recording proposal, read from the alert's action. It offers the
 /// meetings `shown` with it, each answered by its identifier; a click asks among the meetings
 /// `underWay` at that moment, and records without one when there is none.
 public enum ConversationAnswer: Equatable, Sendable {
@@ -235,8 +235,8 @@ public enum ConversationAnswer: Equatable, Sendable {
     case ignore
     case none
 
-    public static let click = "com.apple.UNNotificationDefaultActionIdentifier"
-    public static let dismiss = "com.apple.UNNotificationDismissActionIdentifier"
+    public static let click = "open"
+    public static let dismiss = "close"
     public static let recordWithoutMeeting = "record"
     public static let declineAction = "decline"
     public static let ignoreAction = "ignore"

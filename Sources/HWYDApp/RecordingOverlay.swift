@@ -280,12 +280,12 @@ private struct WindowDragArea: NSViewRepresentable {
     }
 }
 
-private final class OverlayPanel: NSPanel {
+final class OverlayPanel: NSPanel {
     override var canBecomeKey: Bool { false }
     override var canBecomeMain: Bool { false }
 }
 
-private final class FirstClickHostingView<Content: View>: NSHostingView<Content> {
+final class FirstClickHostingView<Content: View>: NSHostingView<Content> {
     var onResize: (@MainActor () -> Void)?
     private var resizePending = false
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }

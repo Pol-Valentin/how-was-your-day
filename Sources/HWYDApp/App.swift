@@ -38,6 +38,7 @@ import HWYDCore
     private var mainWindow: NSWindow?
     private var notepad: NSPanel?
     private var recordingOverlay: RecordingOverlayPanel?
+    private var floatingAlertPanel: FloatingAlertPanel?
     func applicationDidFinishLaunching(_ notification: Notification) {
         func check(_ run: @escaping @MainActor () async throws -> Void) {
             Task {
@@ -93,7 +94,7 @@ import HWYDCore
         }
         if ownsSystem {
             model.systemNotifications.claim()
-            model.conversationAlerts.withdrawEarlierProposal()
+            floatingAlertPanel = FloatingAlertPanel(center: model.floatingAlerts)
             model.microphoneAlerts.isShownInApp = { [weak self, weak model] in
                 guard let self, let model, NSApp.isActive, model.microphoneOffer != nil else { return false }
                 let capture = self.mainWindow?.isVisible == true && model.showsCaptureScreen

@@ -243,7 +243,13 @@ private typealias StillClock = ManualClock
         model.proposedMeetings = [.init(id: "preview-product", title: "Point produit", start: hour, end: hour.addingTimeInterval(3600), calendarTitle: "Travail"),
                                   .init(id: "preview-one-one", title: "1:1 Camille", start: hour.addingTimeInterval(1800), end: hour.addingTimeInterval(3600), calendarTitle: "Perso")] // l10n:ignore
         render(RootView().environmentObject(model), size: .init(width: 1080, height: 790), to: directory.appendingPathComponent("studio-proposed-meeting.png"))
+        let alerts = model.proposedMeetings ?? []
         model.proposedMeetings = nil; model.selectedID = previousSelection
+        let meet = ConversationApp(id: "com.google.Chrome", name: "Google Chrome")
+        for (name, meetings) in [("floating-proposal-meetings", alerts), ("floating-proposal", [])] {
+            render(FloatingAlertCard(alert: ConversationAlerts.alert(meet, meetings: meetings) { _ in }) { _ in }.padding(20).background(Studio.background),
+                   size: .init(width: 420, height: meetings.isEmpty ? 190 : 260), to: directory.appendingPathComponent("\(name).png"))
+        }
         render(RootView().environmentObject(model), size: .init(width: 1080, height: 1500), to: directory.appendingPathComponent("studio-summary-full.png"))
         // Wide window: the outline appears beside the reading column.
         render(RootView().environmentObject(model), size: .init(width: 1440, height: 1500), to: directory.appendingPathComponent("studio-summary-wide.png"))

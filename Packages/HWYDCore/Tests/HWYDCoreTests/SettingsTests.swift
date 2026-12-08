@@ -14,6 +14,15 @@ final class SettingsTests: XCTestCase {
         XCTAssertFalse(store.contains(.diarizationEnabled))
     }
 
+    func testFloatingAlertsStayAMinuteUnlessTheUserPicksAnotherOfferedDuration() {
+        XCTAssertEqual(InMemorySettings([:]).value(.floatingAlertSeconds), 60)
+        XCTAssertEqual(FloatingAlertLifetime(seconds: 60).duration, .seconds(60))
+        XCTAssertEqual(FloatingAlertLifetime(seconds: 300).duration, .seconds(300))
+        XCTAssertNil(FloatingAlertLifetime(seconds: 0).duration)
+        XCTAssertEqual(FloatingAlertLifetime(seconds: 45), FloatingAlertLifetime(seconds: 60))
+        XCTAssertEqual(FloatingAlertLifetime.choices.map(\.seconds), [30, 60, 120, 300, 0])
+    }
+
     func testRecordingOverlayIsHiddenUntilTheUserPicksALayout() {
         let store = InMemorySettings(["capture.overlay": "diagonal"])
         XCTAssertEqual(store.value(.recordingOverlay), .hidden)
