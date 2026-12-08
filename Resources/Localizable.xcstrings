@@ -11189,18 +11189,18 @@
         }
       }
     },
-    "Sans réponse, l’alerte disparaît après cette durée, sans refuser : HWYD ne repropose pas tant que la conversation dure. Elle reste au-dessus des autres apps, y compris en plein écran, et n’apparaît pas dans un partage d’écran.": {
+    "Sans réponse, l’alerte disparaît après cette durée, sans refuser : HWYD ne repropose pas tant que la conversation dure. Elle reste au-dessus des autres apps, y compris en plein écran. HWYD demande à macOS de l’exclure des partages d’écran, sans garantie selon l’app de partage.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Without an answer, the alert leaves after this time without declining: HWYD does not offer again while the conversation lasts. It stays above other apps, full screen included, and does not appear in a screen share."
+            "value": "Without an answer, the alert leaves after this time without declining: HWYD does not offer again while the conversation lasts. It stays above other apps, full screen included. HWYD asks macOS to leave it out of screen sharing, which not every sharing app honours."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sans réponse, l’alerte disparaît après cette durée, sans refuser : HWYD ne repropose pas tant que la conversation dure. Elle reste au-dessus des autres apps, y compris en plein écran, et n’apparaît pas dans un partage d’écran."
+            "value": "Sans réponse, l’alerte disparaît après cette durée, sans refuser : HWYD ne repropose pas tant que la conversation dure. Elle reste au-dessus des autres apps, y compris en plein écran. HWYD demande à macOS de l’exclure des partages d’écran, sans garantie selon l’app de partage."
           }
         }
       }

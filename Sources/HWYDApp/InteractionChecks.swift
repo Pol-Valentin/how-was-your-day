@@ -872,9 +872,10 @@ import HWYDCore
         guard log.lines.count == 4 else { throw CaptureFailure(message: "Expiry, close and withdrawal must record nothing: \(log.lines)") }
         center.lifetime = FloatingAlertLifetime(seconds: 0)
         _ = propose("eighth")
+        center.lifetime = FloatingAlertLifetime(seconds: 30)
+        center.show(FloatingAlert(id: "short", title: "", message: "", actions: [], closed: "", answer: { _ in }))
         clock.advance(by: .seconds(3600))
-        await Task.yield()
-        guard center.alerts.count == 1 else { throw CaptureFailure(message: "An alert kept until answered must not expire") }
+        try await waitUntil("An alert kept until answered must stay while a timed one leaves") { center.alerts.map(\.id) == [ConversationAlerts.alertID] }
         print("Floating proposal: meetings offered, answers routed, older proposal ignored, expiry without declining, close declines, withdrawn at the end, kept until answered: PASS")
     }
     /// The setup screen never records by itself, and toasts stack, deduplicate and expire.

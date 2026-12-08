@@ -11,7 +11,6 @@ struct FloatingAlert: Identifiable {
     struct Action: Identifiable, Equatable {
         let id: String
         let title: String
-        /// Main answers stack in full width; the others share a row.
         var primary = false
     }
     let id: String
@@ -44,6 +43,7 @@ struct FloatingAlert: Identifiable {
     func show(_ alert: FloatingAlert) {
         withdraw(alert.id)
         alerts.append(alert)
+        AccessibilityNotification.Announcement(alert.title + ". " + alert.message).post()
         guard let duration = lifetime.duration else { return }
         let wait = wait(duration)
         timers[alert.id] = Task { [weak self] in
@@ -56,7 +56,6 @@ struct FloatingAlert: Identifiable {
         timers.removeValue(forKey: id)?.cancel()
         alerts.removeAll { $0.id == id }
     }
-    /// Takes the alert away, then hands it the answer.
     func answer(_ id: String, _ action: String) {
         guard let alert = alerts.first(where: { $0.id == id }) else { return }
         withdraw(id)
@@ -65,7 +64,7 @@ struct FloatingAlert: Identifiable {
 }
 
 /// The panel holding the floating alerts, at the top right of the screen, over every space and
-/// full-screen app. It never takes the focus from the call and stays out of screen sharing.
+/// full-screen app. It never takes the focus from the call and asks to stay out of screen sharing.
 @MainActor final class FloatingAlertPanel {
     private let center: FloatingAlertCenter
     private var panel: NSPanel?
@@ -73,7 +72,7 @@ struct FloatingAlert: Identifiable {
     init(center: FloatingAlertCenter) {
         self.center = center
         center.$alerts.map(\.isEmpty).removeDuplicates().receive(on: DispatchQueue.main).sink { [weak self] empty in
-            MainActor.assumeIsolated { empty ? self?.panel?.orderOut(nil) : self?.show() }
+            MainActor.assumeIsolated { empty ? self?.hideAfterLastCard() : self?.show() }
         }.store(in: &changes)
         NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification).receive(on: DispatchQueue.main).sink { [weak self] _ in
             MainActor.assumeIsolated { self?.place() }
@@ -91,8 +90,18 @@ struct FloatingAlert: Identifiable {
         place()
         panel?.orderFrontRegardless()
     }
+    /// Waits for the last card to slide away.
+    private func hideAfterLastCard() {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak self] in
+            MainActor.assumeIsolated { if self?.center.alerts.isEmpty == true { self?.panel?.orderOut(nil) } }
+        }
+    }
+    /// On the screen under the pointer: HWYD is in the background, so the main screen may not be
+    /// the one holding the call.
     private func place() {
-        guard let panel, let size = panel.contentView?.fittingSize, let screen = NSScreen.main?.visibleFrame else { return }
+        guard let panel, let size = panel.contentView?.fittingSize else { return }
+        let pointer = NSEvent.mouseLocation
+        guard let screen = (NSScreen.screens.first { NSMouseInRect(pointer, $0.frame, false) } ?? NSScreen.main)?.visibleFrame else { return }
         let frame = NSRect(x: screen.maxX - size.width, y: screen.maxY - size.height, width: size.width, height: size.height)
         guard frame != panel.frame else { return }
         panel.setFrame(frame, display: true)
