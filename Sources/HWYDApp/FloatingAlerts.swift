@@ -123,7 +123,7 @@ struct FloatingAlertStack: View {
                     .transition(.move(edge: .top).combined(with: .opacity))
             }
         }
-        .padding(20)
+        .padding(12)
         .animation(.spring(duration: 0.3), value: center.alerts.map(\.id))
     }
 }
@@ -162,7 +162,6 @@ struct FloatingAlertCard: View {
         .padding(14).frame(width: 380, alignment: .leading)
         .background(Studio.surface, in: RoundedRectangle(cornerRadius: 12))
         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Studio.line))
-        .shadow(color: .black.opacity(0.22), radius: 16, y: 6)
         .foregroundStyle(Studio.text)
         .contentShape(RoundedRectangle(cornerRadius: 12))
         .onTapGesture { if let opened = alert.opened { answer(opened) } }
