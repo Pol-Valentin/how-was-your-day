@@ -79,6 +79,7 @@ extension AppModel {
             playbackTime = player.position; isPlaying = true
             playback.voiceID = id; playback.generation += 1
             updatePlaybackFocus(); startPlaybackClock()
+            refreshAudioUsageIfNeeded()
         } catch { notifier.notify(.error(String(localized: "Lecture impossible : \(error.localizedDescription)"))) }
     }
     /// Applies a correction to the voices of the selected session and offers to undo it.
@@ -91,6 +92,8 @@ extension AppModel {
             try edit(&item)
             guard item.transcriptVersion != before.transcriptVersion else { return true }
             update(id) { $0 = item }
+            // Voices left to name hold back the audio: the retained list follows them.
+            refreshAudioUsageIfNeeded()
             if let voice = playback.voiceID, !item.speakers.contains(where: { $0.id == voice && !$0.ignored }) { stopPlayback() }
             let after = item.transcriptVersion
             notifier.notify(.success(message(item), actions: [.perform(String(localized: "Annuler")) { [weak self] in self?.undoVoiceEdit(id, restoring: before, ifStillAt: after) }], optional: true))
@@ -113,6 +116,7 @@ extension AppModel {
                 item.summaryProvenance?.transcriptVersion = item.transcriptVersion
             }
         }
+        refreshAudioUsageIfNeeded()
         if let voice = playback.voiceID, !before.speakers.contains(where: { $0.id == voice }) { stopPlayback() }
         notifier.notify(.info(String(localized: "Modification annulée.")))
     }
