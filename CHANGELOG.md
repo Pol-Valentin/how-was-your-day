@@ -10,9 +10,11 @@ Entries describe what a user observes. The detailed release notes published on G
 ## [Unreleased]
 
 ### Added
+- The update notice shows the notes of every version you skipped, not only the latest one.
 - Settings › Data lists sessions that still keep their audio past the retention delay (unnamed voices, missing or empty transcript, failed or running transcription, or awaiting the next pass), with their size, reason, and direct « Ouvrir » and « Effacer l’audio… » actions.
 
 ### Changed
+- HWYD checks for a new version every hour instead of once a day. A notice you close comes back after 24 hours, or at once if a newer version is published. The notice no longer repeats the installation and bug report instructions.
 - Sealed audio chunks are now compressed losslessly as 16-bit FLAC inside CAF (about 5x smaller than earlier uncompressed Float32 PCM chunks), while open partial chunks stay 16-bit PCM for crash recovery. Existing uncompressed PCM chunks from earlier sessions are compacted in place in the background without affecting playback, transcription, echo cancellation or voice prints.
 - Clicking a source reference in a summary now plays all of its cited passages back to back across both tracks (stopping at the end of the last passage) instead of only moving the playhead. While playing, the button shows the current passage and progress, both waveforms highlight the cited passages in mint, and clicking a highlighted band jumps directly to that passage; hovering a source reference or a topic header previews its passages on the waveforms.
 - Replaced the per-track Solo and Mute buttons in the session player with clickable microphone and speaker icons to mute or unmute each track.
