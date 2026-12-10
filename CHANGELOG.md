@@ -17,6 +17,7 @@ Entries describe what a user observes. The detailed release notes published on G
 - Clicking a source reference in a summary now plays all of its cited passages back to back across both tracks (stopping at the end of the last passage) instead of only moving the playhead. While playing, the button shows the current passage and progress, both waveforms highlight the cited passages in mint, and clicking a highlighted band jumps directly to that passage; hovering a source reference or a topic header previews its passages on the waveforms.
 
 ### Fixed
+- The consent badge now appears when the people present agree to the recording at the start of a session. It was dropped whenever any passage of the session had no identified voice, which happens in almost every real session, and a short reply such as « Oui, vas-y » never had one. Only the opening exchange is checked now, a short reply on a track where a single voice speaks counts as that voice, and an announcement followed by an agreement is enough. The badge comes with the next summary of a session.
 - Audio disk usage in Settings › Data now updates when recordings finish, sessions are deleted or trimmed, or the retention delay changes without immediate erasures.
 
 ## [1.4.0] - 2026-12-10
