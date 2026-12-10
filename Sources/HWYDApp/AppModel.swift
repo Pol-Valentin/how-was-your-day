@@ -56,10 +56,13 @@ final class AppModel: ObservableObject {
                 await library.flush()
                 guard let latest = library.recording(item.id), latest.segments == item.segments,
                       latest.audioChunks == item.audioChunks, !library.hasUnsavedChanges else { throw StoreError.conflict }
-                if let selection {
-                    _ = try await store.trim(latest, selection: selection, acceptingSuggestion: accepting, retention: audioRetention, now: Date())
-                } else {
-                    _ = try await store.restoreTrim(latest, now: Date())
+                // Compaction steps aside: it rewrites chunk files and takes the lock a purge needs.
+                try await withBackgroundWorkHeld {
+                    if let selection {
+                        _ = try await store.trim(latest, selection: selection, acceptingSuggestion: accepting, retention: audioRetention, now: Date())
+                    } else {
+                        _ = try await store.restoreTrim(latest, now: Date())
+                    }
                 }
                 await library.checkForChanges()
                 scheduleTrimMaintenance()
@@ -89,7 +92,7 @@ final class AppModel: ObservableObject {
             while !Task.isCancelled {
                 do {
                     if retry { try await Task.sleep(for: .seconds(60)) }
-                    try await store.purgeExpiredTrims(now: Date())
+                    guard try await self?.withBackgroundWorkHeld({ try await store.purgeExpiredTrims(now: Date()) }) != nil else { return }
                     await library.checkForChanges()
                     self?.refreshAudioUsageIfNeeded()
                     retry = false
@@ -523,6 +526,8 @@ final class AppModel: ObservableObject {
     }
     private func use(_ next: Workspace) {
         retentionPass?.cancel(); retentionPass = nil
+        // Compaction rewrites the files of the store being left: it stops at its next chunk.
+        enqueue { [coordinator] in await coordinator.cancel(.audioCompaction) }
         audioUsageRevision += 1; audioUsage = nil
         workspace = next
         // The examples know fictional people only; the user's come back with `load()`.
@@ -927,7 +932,8 @@ final class AppModel: ObservableObject {
         switch decision {
         case .refused(let refusal): notifier.notify(.refusal(refusal))
         // A transcription shows its wait in the session itself.
-        case .queued(let busy) where job.kind != .transcription: notifier.notify(.queued(behind: busy))
+        // Background work steps aside at once: the job is not said to wait for it.
+        case .queued(let busy) where job.kind != .transcription && !busy.job.isBackground: notifier.notify(.queued(behind: busy))
         case .queued, .accepted: break
         }
         return decision
@@ -1551,7 +1557,8 @@ final class AppModel: ObservableObject {
     private func delete(_ item: Recording) async {
         guard await coordinator.snapshot.jobs(for: item.id).isEmpty else { notifier.notify(.refusal(.sessionInUse)); return }
         do {
-            let removal = try await sessionLibrary.remove(item.id)
+            // Compaction steps aside first: it may be writing into the session's folder.
+            let removal = try await withBackgroundWorkHeld { try await sessionLibrary.remove(item.id) }
             let seen = workspace.settings.value(.seenConsentStamps)
             if seen.contains(item.id.uuidString) {
                 workspace.settings.set(seen.filter { $0 != item.id.uuidString }, for: .seenConsentStamps)
