@@ -17,7 +17,10 @@ extension AppModel {
     func startAudioRetention() {
         guard store != nil else { return }
         retentionPass?.cancel()
+        let sweep = sessionLibrary.fileSweep
         retentionPass = Task(priority: .utility) { [weak self] in
+            // Erasures take `pipeline.lock`, which the launch sweep of leftover files needs and does not wait for.
+            await sweep?.value
             while !Task.isCancelled {
                 await self?.runAudioRetention()
                 // Cancelled while the pass ran (quit, workspace switch): ask for nothing more.
@@ -57,17 +60,20 @@ extension AppModel {
     /// asked again later. Yields without waiting when another process holds `pipeline.lock`.
     func compactAudio() async {
         guard let store else { return }
+        // The launch sweep of leftover files gives up while `pipeline.lock` is held, and is not retried: let it run first.
+        await sessionLibrary.fileSweep?.value
         let candidates = recordings.filter { $0.hasAudio && !$0.isDemo && $0.state != .recording }
         var compactedAny = false
         defer { if compactedAny { refreshAudioUsageIfNeeded() } }
         for item in candidates {
-            for chunk in item.audioChunks {
+            for chunk in item.audioChunks where !compactChunks.contains(chunk.relativePath) {
                 // A workspace switch cancels this job; the check also covers a switch before the cancellation lands.
                 if Task.isCancelled || self.store !== store { return }
                 // Playback reads the files, and a capture that resumes writes into the folder.
                 guard item.id != activeCaptureID, !(isPlaying && selectedID == item.id) else { break }
                 switch await store.compactAudioChunk(chunk, of: item.id) {
-                case .compacted: compactedAny = true
+                case .compacted: compactedAny = true; compactChunks.insert(chunk.relativePath)
+                case .alreadyCompact: compactChunks.insert(chunk.relativePath)
                 case .skipped: break
                 case .busy: return
                 }
@@ -192,10 +198,10 @@ extension AppModel {
         )
     }
 
-    /// Re-measures audio storage if it has already been shown or is currently on screen. Requests made in the same
-    /// main-actor turn (a burst of job updates, playback stopping then starting) share one measurement.
+    /// Re-measures audio storage while Settings › Data shows it; the page measures again when it reappears. Requests
+    /// made in the same main-actor turn (a burst of job updates, playback stopping then starting) share one measurement.
     func refreshAudioUsageIfNeeded() {
-        guard store != nil, audioUsage != nil || (showSettings && settingsCategory == .data), !audioUsageRefreshQueued else { return }
+        guard store != nil, showSettings && settingsCategory == .data, !audioUsageRefreshQueued else { return }
         audioUsageRefreshQueued = true
         Task { [weak self] in
             self?.audioUsageRefreshQueued = false
