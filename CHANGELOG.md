@@ -12,6 +12,7 @@ Entries describe what a user observes. The detailed release notes published on G
 ### Added
 - The update notice shows the notes of every version you skipped, not only the latest one.
 - Settings › Data lists sessions that still keep their audio past the retention delay (unnamed voices, missing or empty transcript, failed or running transcription, playback, or erasure within the hour), with their size, reason, and direct « Ouvrir » and « Effacer l’audio… » actions.
+- HWYD offers to record when another app keeps the microphone open for more than 8 seconds, such as a video meeting or a call: a notification names the app, with « Enregistrer » and « Pas cette fois ». Nothing is recorded without your answer, and HWYD does not open the microphone to find out. One offer per conversation; Settings > Audio & Voice > « Proposer d’enregistrer quand une app utilise le micro » turns it off.
 
 ### Changed
 - HWYD checks for a new version every hour instead of once a day. A notice you close comes back after 24 hours, or at once if a newer version is published. The notice no longer repeats the installation and bug report instructions.
