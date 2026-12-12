@@ -577,34 +577,18 @@
         }
       }
     },
-    "%@ utilise le micro. Cliquez pour choisir la réunion à enregistrer.": {
+    "%@ utilise le micro.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ is using the microphone. Click to choose the meeting to record."
+            "value": "%@ is using the microphone."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ utilise le micro. Cliquez pour choisir la réunion à enregistrer."
-          }
-        }
-      }
-    },
-    "%@ utilise le micro. Cliquez pour l’enregistrer avec HWYD.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ is using the microphone. Click to record it with HWYD."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ utilise le micro. Cliquez pour l’enregistrer avec HWYD."
+            "value": "%@ utilise le micro."
           }
         }
       }
@@ -4325,6 +4309,22 @@
         }
       }
     },
+    "Durée d’affichage de l’alerte": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alert display time"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Durée d’affichage de l’alerte"
+          }
+        }
+      }
+    },
     "Durées incompatibles : %lld, %lld.": {
       "localizations": {
         "en": {
@@ -6513,6 +6513,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Jamais"
+          }
+        }
+      }
+    },
+    "Jusqu’à ma réponse": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Until I answer"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jusqu’à ma réponse"
           }
         }
       }
@@ -9941,18 +9957,18 @@
         }
       }
     },
-    "Quand une autre app garde le micro ouvert plus de 8 secondes (visio, appel), HWYD propose par une notification d’enregistrer. Rien n’est enregistré sans votre réponse. HWYD regarde seulement quelles apps utilisent le micro : il ne l’ouvre pas et n’écoute rien.": {
+    "Quand une autre app garde le micro ouvert plus de 8 secondes (visio, appel), HWYD propose d’enregistrer dans une alerte en haut au centre de l’écran, avec la réunion en cours de votre agenda. Rien n’est enregistré sans votre réponse. HWYD regarde seulement quelles apps utilisent le micro : il ne l’ouvre pas et n’écoute rien.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "When another app keeps the microphone open for more than 8 seconds (video meeting, call), HWYD offers to record with a notification. Nothing is recorded without your answer. HWYD only looks at which apps use the microphone: it does not open it and listens to nothing."
+            "value": "When another app keeps the microphone open for more than 8 seconds (video call, phone call), HWYD offers to record in an alert at the top center of the screen, with the meeting under way in your calendar. Nothing is recorded without your answer. HWYD only looks at which apps use the microphone: it does not open it and listens to nothing."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quand une autre app garde le micro ouvert plus de 8 secondes (visio, appel), HWYD propose par une notification d’enregistrer. Rien n’est enregistré sans votre réponse. HWYD regarde seulement quelles apps utilisent le micro : il ne l’ouvre pas et n’écoute rien."
+            "value": "Quand une autre app garde le micro ouvert plus de 8 secondes (visio, appel), HWYD propose d’enregistrer dans une alerte en haut au centre de l’écran, avec la réunion en cours de votre agenda. Rien n’est enregistré sans votre réponse. HWYD regarde seulement quelles apps utilisent le micro : il ne l’ouvre pas et n’écoute rien."
           }
         }
       }
@@ -11173,6 +11189,22 @@
         }
       }
     },
+    "Sans réponse, l’alerte disparaît après cette durée, sans refuser : HWYD ne repropose pas tant que la conversation dure. Elle reste au-dessus des autres apps, y compris en plein écran. HWYD demande à macOS de l’exclure des partages d’écran, sans garantie selon l’app de partage.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Without an answer, the alert leaves after this time without declining: HWYD does not offer again while the conversation lasts. It stays above other apps, full screen included. HWYD asks macOS to leave it out of screen sharing, which not every sharing app honours."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sans réponse, l’alerte disparaît après cette durée, sans refuser : HWYD ne repropose pas tant que la conversation dure. Elle reste au-dessus des autres apps, y compris en plein écran. HWYD demande à macOS de l’exclure des partages d’écran, sans garantie selon l’app de partage."
+          }
+        }
+      }
+    },
     "Sans transcript": {
       "localizations": {
         "en": {
@@ -11185,6 +11217,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sans transcript"
+          }
+        }
+      }
+    },
+    "Sans événement": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Without an event"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sans événement"
           }
         }
       }

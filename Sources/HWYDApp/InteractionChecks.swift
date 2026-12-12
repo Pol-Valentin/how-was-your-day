@@ -1,7 +1,6 @@
 import AppKit
 import Foundation
 import AVFoundation
-@preconcurrency import UserNotifications
 import HWYDCore
 
 @MainActor enum InteractionChecks {
@@ -784,9 +783,6 @@ import HWYDCore
     /// A click on a proposal while meetings are under way asks which one: the choice records it,
     /// « Sans événement » records without one, and leaving the card records nothing.
     private static func checkProposedMeetingChoice() async throws {
-        guard ConversationAnswer.click == UNNotificationDefaultActionIdentifier, ConversationAnswer.dismiss == UNNotificationDismissActionIdentifier else {
-            throw CaptureFailure(message: "Proposal answers must use the system's click and dismiss identifiers")
-        }
         let model = AppModel(environment: .preview())
         let now = Date()
         let meetings = ["Point produit", "Revue"].map { CalendarContext(id: $0, title: $0, start: now.addingTimeInterval(-600), end: now.addingTimeInterval(3000), calendarTitle: "Travail") } // l10n:ignore
@@ -815,13 +811,16 @@ import HWYDCore
         await model.stopCapture().value
         print("Proposed conversation: meeting chosen, ended meeting refused, recorded without a meeting, choice left: PASS")
     }
-    /// The notification's answers reach the right action: a menu meeting by its identifier, a click
-    /// among the meetings under way at the click, a stale menu or an older proposal answers nothing.
-    private static func checkConversationAnswers() throws {
+    /// The floating proposal offers the meetings under way as buttons and routes each answer: a
+    /// meeting by its identifier, a click on the card among the meetings under way at the click, an
+    /// older proposal answers nothing. Unanswered, it leaves after its lifetime
+    /// without declining; closing it declines; the conversation ending withdraws it.
+    private static func checkConversationAnswers() async throws {
         final class Log { var lines: [String] = []; var underWay: [CalendarContext] = []; var time: TimeInterval = 100 }
-        let log = Log(), activity = FixedAudioActivity()
+        let log = Log(), activity = FixedAudioActivity(), clock = ManualClock()
         let detector = ConversationDetector(activity: activity, policy: ConversationStartPolicy(settle: 8, release: 60, listening: 600), now: { log.time })
-        let alerts = ConversationAlerts(notifications: SystemNotifications(allowed: false))
+        let center = FloatingAlertCenter(clock: clock, lifetime: FloatingAlertLifetime(seconds: 60))
+        let alerts = ConversationAlerts(alerts: center)
         alerts.follow(detector) { log.underWay }
             record: { meeting, reveal in log.lines.append("record \(meeting?.id ?? "-") \(reveal)") }
             choose: { log.lines.append("choose \($0.map(\.id).joined(separator: ","))") }
@@ -829,29 +828,55 @@ import HWYDCore
         let start = Date(timeIntervalSince1970: 0)
         let product = CalendarContext(id: "product", title: "Point produit", start: start, end: start, calendarTitle: "Travail") // l10n:ignore
         let review = CalendarContext(id: "review", title: "Revue", start: start, end: start, calendarTitle: "Travail") // l10n:ignore
-        func propose(_ app: String) -> String {
+        func propose(_ app: String) -> UUID? {
             let reading = [AppAudioActivity(app: ConversationApp(id: app, name: app), readsMicrophone: true, playsAudio: false)]
             activity.report(reading); log.time += 8; activity.report(reading)
-            return detector.proposal?.id.uuidString ?? ""
+            return detector.proposal?.id
         }
+        func shown() -> [String] { center.alerts.first?.actions.map(\.id) ?? [] }
         log.underWay = [product, review]
         let first = propose("first")
-        alerts.answer(ConversationAnswer.recordAction(review), userInfo: ["proposal": "older"])
-        alerts.answer(ConversationAnswer.recordAction(review), userInfo: ["proposal": first])
+        guard shown() == [ConversationAnswer.recordAction(product), ConversationAnswer.recordAction(review), "record", "decline", "ignore"] else {
+            throw CaptureFailure(message: "The proposal must offer the meetings under way: \(shown())")
+        }
+        alerts.answer(ConversationAnswer.recordAction(review), proposal: UUID())
+        center.answer(ConversationAlerts.alertID, ConversationAnswer.recordAction(review))
+        guard center.alerts.isEmpty, detector.proposal == nil, first != nil else { throw CaptureFailure(message: "An answer must take the proposal away") }
         log.underWay = [review]
-        let second = propose("second")
+        _ = propose("second")
         log.underWay = [product]
-        alerts.answer(ConversationAnswer.recordAction(product), userInfo: ["proposal": second])
-        alerts.answer(ConversationAnswer.click, userInfo: ["proposal": second])
+        center.answer(ConversationAlerts.alertID, ConversationAnswer.click)
         log.underWay = []
-        let third = propose("third")
-        alerts.answer(ConversationAnswer.click, userInfo: ["proposal": third])
-        let fourth = propose("fourth")
-        alerts.answer(ConversationAnswer.ignoreAction, userInfo: ["proposal": fourth])
+        _ = propose("third")
+        guard shown() == ["record", "decline", "ignore"] else { throw CaptureFailure(message: "Without a meeting the proposal records plainly: \(shown())") }
+        center.answer(ConversationAlerts.alertID, ConversationAnswer.click)
+        _ = propose("fourth")
+        center.answer(ConversationAlerts.alertID, "ignore")
         guard log.lines == ["record review false", "choose product", "record - true", "ignore fourth"] else {
             throw CaptureFailure(message: "Proposal answers were routed wrongly: \(log.lines)")
         }
-        print("Proposal answers: menu meeting by identifier, click among meetings under way, stale menu and older proposal ignored: PASS")
+        activity.report([]); log.time += 60; activity.report([])
+        let fifth = propose("fifth")
+        clock.advance(by: .seconds(59))
+        guard center.alerts.count == 1 else { throw CaptureFailure(message: "The proposal left before its lifetime") }
+        clock.advance(by: .seconds(1))
+        try await waitUntil("An unanswered proposal must leave after its lifetime without declining") { center.alerts.isEmpty && detector.proposal?.id == fifth }
+        activity.report([]); log.time += 60; activity.report([])
+        _ = propose("sixth")
+        center.answer(ConversationAlerts.alertID, ConversationAnswer.dismiss)
+        guard center.alerts.isEmpty, detector.proposal == nil else { throw CaptureFailure(message: "Closing the proposal must decline it") }
+        activity.report([]); log.time += 60; activity.report([])
+        _ = propose("seventh")
+        activity.report([]); log.time += 60; activity.report([])
+        guard detector.proposal == nil, center.alerts.isEmpty else { throw CaptureFailure(message: "The conversation ending must withdraw its proposal") }
+        guard log.lines.count == 4 else { throw CaptureFailure(message: "Expiry, close and withdrawal must record nothing: \(log.lines)") }
+        center.lifetime = FloatingAlertLifetime(seconds: 0)
+        _ = propose("eighth")
+        center.lifetime = FloatingAlertLifetime(seconds: 30)
+        center.show(FloatingAlert(id: "short", title: "", message: "", actions: [], closed: "", answer: { _ in }))
+        clock.advance(by: .seconds(3600))
+        try await waitUntil("An alert kept until answered must stay while a timed one leaves") { center.alerts.map(\.id) == [ConversationAlerts.alertID] }
+        print("Floating proposal: meetings offered, answers routed, older proposal ignored, expiry without declining, close declines, withdrawn at the end, kept until answered: PASS")
     }
     /// The setup screen never records by itself, and toasts stack, deduplicate and expire.
     private static func checkNewSessionAndToasts() async throws {
@@ -1057,7 +1082,7 @@ import HWYDCore
         try await checkAudioRetention(directory: directory.appendingPathComponent("retention-test"))
         try await checkNewSessionAndToasts()
         try await checkProposedMeetingChoice()
-        try checkConversationAnswers()
+        try await checkConversationAnswers()
         try await checkSessionResume(directory: directory.appendingPathComponent("resume-test"))
         try await checkPostRecordingGuide(directory: directory.appendingPathComponent("post-recording-test"))
         try await checkMicrophoneSwitch(directory: directory.appendingPathComponent("microphone-test"))

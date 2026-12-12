@@ -154,6 +154,8 @@ extension SettingKey where Value == RecordingOverlayLayout {
 extension SettingKey where Value == Int {
     /// Minutes before a meeting for its reminder.
     public static var calendarLeadMinutes: Self { .init("calendar.lead", default: 5) }
+    /// Seconds a floating alert stays on screen without an answer; zero keeps it until answered.
+    public static var floatingAlertSeconds: Self { .init("alerts.floating.seconds", default: 60) }
     /// Version of the guided tour last completed or skipped; zero when never seen.
     public static var onboardingVersion: Self { .init("onboarding.version", default: 0) }
 }
@@ -162,6 +164,19 @@ extension SettingKey where Value == [String] {
     public static var calendarSelection: Self { .init("calendar.selected", default: []) }
     /// Legacy list of handled occurrences, removed at start.
     public static var calendarHandled: Self { .init("calendar.handled", default: []) }
+}
+
+/// How long a floating alert stays without an answer: one of the offered choices, a minute
+/// otherwise, or until answered.
+public struct FloatingAlertLifetime: Equatable, Hashable, Sendable {
+    private static let offered = [30, 60, 120, 300, 0]
+    public static let choices = offered.map(FloatingAlertLifetime.init(seconds:))
+    public let seconds: Int
+    public init(seconds: Int) {
+        self.seconds = Self.offered.contains(seconds) ? seconds : SettingKey<Int>.floatingAlertSeconds.defaultValue
+    }
+    /// Nil until answered.
+    public var duration: Duration? { seconds == 0 ? nil : .seconds(seconds) }
 }
 
 /// Preferences read from another store, changed in memory only: the examples read the user's

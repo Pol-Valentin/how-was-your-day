@@ -208,13 +208,7 @@ extension RecordingOverlayLayout {
             host.sizingOptions = []
             host.onResize = { [weak self] in self?.fitContent() }
             let size = host.fittingSize
-            let panel = OverlayPanel(contentRect: NSRect(origin: .zero, size: size), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
-            panel.isFloatingPanel = true; panel.level = .floating; panel.hidesOnDeactivate = false
-            panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
-            panel.isReleasedWhenClosed = false; panel.isMovable = false
-            // The pill draws its own shadow inside the panel's margin.
-            panel.backgroundColor = .clear; panel.isOpaque = false; panel.hasShadow = false
-            panel.contentView = host
+            let panel = OverlayPanel(floating: host)
             // A frame saved on a screen that is gone lands outside every screen: `fitContent` brings it home.
             if !panel.setFrameUsingName("HWYDRecordingOverlay"), let screen = NSScreen.main?.visibleFrame {
                 panel.setFrame(RecordingOverlayPlacement.home(size, on: screen), display: false)
@@ -280,12 +274,22 @@ private struct WindowDragArea: NSViewRepresentable {
     }
 }
 
-private final class OverlayPanel: NSPanel {
+/// A borderless panel over every space and full-screen app that never takes the focus; its
+/// content draws its own background and shadow.
+final class OverlayPanel: NSPanel {
     override var canBecomeKey: Bool { false }
     override var canBecomeMain: Bool { false }
+    convenience init(floating content: NSView) {
+        self.init(contentRect: NSRect(origin: .zero, size: content.fittingSize), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+        isFloatingPanel = true; level = .floating; hidesOnDeactivate = false
+        collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
+        isReleasedWhenClosed = false; isMovable = false
+        backgroundColor = .clear; isOpaque = false; hasShadow = false
+        contentView = content
+    }
 }
 
-private final class FirstClickHostingView<Content: View>: NSHostingView<Content> {
+final class FirstClickHostingView<Content: View>: NSHostingView<Content> {
     var onResize: (@MainActor () -> Void)?
     private var resizePending = false
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }

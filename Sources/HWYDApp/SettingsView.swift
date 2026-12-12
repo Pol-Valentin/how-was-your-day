@@ -162,8 +162,13 @@ struct SettingsView: View {
                 }
             }.task { model.refreshSpeechLanguages() }
             section(String(localized: "Enregistrement"), symbol: "record.circle") {
-                toggleRow(String(localized: "Proposer d’enregistrer quand une app utilise le micro"), help: String(localized: "Quand une autre app garde le micro ouvert plus de 8 secondes (visio, appel), HWYD propose par une notification d’enregistrer. Rien n’est enregistré sans votre réponse. HWYD regarde seulement quelles apps utilisent le micro : il ne l’ouvre pas et n’écoute rien."), isOn: $model.conversationDetection).disabled(model.isDemoMode)
+                toggleRow(String(localized: "Proposer d’enregistrer quand une app utilise le micro"), help: String(localized: "Quand une autre app garde le micro ouvert plus de 8 secondes (visio, appel), HWYD propose d’enregistrer dans une alerte en haut au centre de l’écran, avec la réunion en cours de votre agenda. Rien n’est enregistré sans votre réponse. HWYD regarde seulement quelles apps utilisent le micro : il ne l’ouvre pas et n’écoute rien."), isOn: $model.conversationDetection).disabled(model.isDemoMode)
                 ForEach(model.ignoredConversationApps, id: \.self) { IgnoredAppRow(id: $0) }
+                row(String(localized: "Durée d’affichage de l’alerte"), help: String(localized: "Sans réponse, l’alerte disparaît après cette durée, sans refuser : HWYD ne repropose pas tant que la conversation dure. Elle reste au-dessus des autres apps, y compris en plein écran. HWYD demande à macOS de l’exclure des partages d’écran, sans garantie selon l’app de partage.")) {
+                    Picker("Durée d’affichage de l’alerte", selection: $model.floatingAlertLifetime) {
+                        ForEach(FloatingAlertLifetime.choices, id: \.self) { lifetime in Text(lifetime.title).tag(lifetime) }
+                    }.labelsHidden().frame(width: 220)
+                }.disabled(model.isDemoMode)
                 toggleRow(String(localized: "Proposer d’arrêter quand personne ne parle"), help: String(localized: "Si personne ne parle pendant 5 minutes, au micro ou dans le son de la visio, HWYD demande si vous avez fini. Il le demande aussi 1 minute après la fin d’un appel, quand son app n’utilise plus ni le micro ni le son. Sans réponse, l’enregistrement s’arrête 2 minutes plus tard ; l’audio et les notes sont conservés. La parole est détectée sur ce Mac par le classifieur de sons de macOS ; rien n’est envoyé ni conservé."), isOn: $model.inactivityStop).disabled(model.isDemoMode)
             }
             section(String(localized: "Séparation des voix"), symbol: "person.2.wave.2") {
