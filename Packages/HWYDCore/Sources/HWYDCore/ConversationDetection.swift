@@ -140,6 +140,11 @@ public struct ConversationStartWatch: Sendable {
         return app
     }
 
+    /// Drops the conversations of applications that are no longer looked at.
+    public mutating func forget(_ apps: Set<String>) {
+        conversations = conversations.filter { !apps.contains($0.key) }
+    }
+
     /// The user answered the proposal.
     public mutating func dismiss() {
         for (id, conversation) in conversations where conversation.offer == .standing { conversations[id]?.offer = .answered }
@@ -167,6 +172,14 @@ public struct ConversationProposal: Identifiable, Equatable, Sendable {
     public var isCapturing = false {
         didSet { if isCapturing != oldValue { observe() } }
     }
+    /// Identifiers of the applications the user never wants proposed: they are not looked at.
+    public var ignored: Set<String> = [] {
+        didSet {
+            guard ignored != oldValue else { return }
+            watch.forget(ignored)
+            observe()
+        }
+    }
     private let activity: any AudioActivity
     private let now: @MainActor () -> TimeInterval
     private var watch: ConversationStartWatch
@@ -193,13 +206,18 @@ public struct ConversationProposal: Identifiable, Equatable, Sendable {
     }
 
     private func observe() {
-        let app = watch.observe(last, capturing: isCapturing, now: now())
+        let looked = last.filter { !ignored.contains($0.app.id) }
+        let app = watch.observe(looked, capturing: isCapturing, now: now())
         if app != proposal?.app { proposal = app.map { ConversationProposal(app: $0) } }
-        activity.attend(!isEnabled ? .off : watch.isTracking ? .closely : last.contains(where: \.playsAudio) ? .occasionally : .changes)
+        activity.attend(!isEnabled ? .off : watch.isTracking ? .closely : looked.contains(where: \.playsAudio) ? .occasionally : .changes)
     }
 }
 
 extension SettingKey where Value == Bool {
     /// Proposes recording when another application holds the microphone.
     public static var conversationDetection: Self { .init("capture.conversationDetection", default: true) }
+}
+extension SettingKey where Value == [String] {
+    /// Identifiers of the applications whose conversations are never proposed for recording.
+    public static var ignoredConversationApps: Self { .init("capture.ignoredConversationApps", default: []) }
 }
