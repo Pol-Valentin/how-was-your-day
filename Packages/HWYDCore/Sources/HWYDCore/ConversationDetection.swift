@@ -224,3 +224,33 @@ extension SettingKey where Value == [String] {
     /// Identifiers of the applications whose conversations are never proposed for recording.
     public static var ignoredConversationApps: Self { .init("capture.ignoredConversationApps", default: []) }
 }
+
+/// An answer to a recording proposal, read from the notification's action. Its menu offers the
+/// meetings `shown` with it, each answered by its identifier; a click asks among the meetings
+/// `underWay` at that moment, and records without one when there is none.
+public enum ConversationAnswer: Equatable, Sendable {
+    case record(CalendarContext?, reveal: Bool)
+    case choose([CalendarContext])
+    case decline
+    case ignore
+    case none
+
+    public static let click = "com.apple.UNNotificationDefaultActionIdentifier"
+    public static let dismiss = "com.apple.UNNotificationDismissActionIdentifier"
+    public static let recordWithoutMeeting = "record"
+    public static let declineAction = "decline"
+    public static let ignoreAction = "ignore"
+    /// The notification's menu holds this many meetings at most.
+    public static func offered(_ meetings: [CalendarContext]) -> [CalendarContext] { Array(meetings.prefix(3)) }
+    public static func recordAction(_ meeting: CalendarContext) -> String { "record-meeting." + meeting.id }
+
+    public init(action: String, shown: [CalendarContext], underWay: [CalendarContext]) {
+        switch action {
+        case Self.click: self = underWay.isEmpty ? .record(nil, reveal: true) : .choose(underWay)
+        case Self.recordWithoutMeeting: self = .record(nil, reveal: false)
+        case Self.declineAction, Self.dismiss: self = .decline
+        case Self.ignoreAction: self = .ignore
+        default: self = Self.offered(shown).first { Self.recordAction($0) == action }.map { .record($0, reveal: false) } ?? .none
+        }
+    }
+}

@@ -15,7 +15,7 @@ final class AppModel: ObservableObject {
     var sessionLibrary: SessionLibrary { workspace.library }
     /// What the library shows, pending edits included.
     var recordings: [Recording] { sessionLibrary.recordings }
-    @Published var selectedID: UUID? { didSet { if oldValue != selectedID { trimSessionID = nil } } }
+    @Published var selectedID: UUID? { didSet { if oldValue != selectedID { trimSessionID = nil }; proposedMeetings = nil } }
     @Published var search = ""
     @Published var kindFilter: SessionKind?
     @Published private(set) var editingTimeline: UUID?
@@ -115,7 +115,7 @@ final class AppModel: ObservableObject {
     @Published var activeTab: DetailTab = .transcript {
         didSet { if oldValue != activeTab { trimSessionID = nil }; if activeTab == .summary, let id = selectedID { unseenSummaries.remove(id) } }
     }
-    @Published var showSettings = false { didSet { if showSettings { trimSessionID = nil; showNewSession = false } } }
+    @Published var showSettings = false { didSet { if showSettings { trimSessionID = nil; showNewSession = false; proposedMeetings = nil } } }
     @Published var settingsCategory: SettingsCategory = .general
     /// Shows what the notifier reports as toasts. Observed by the toast stack, not through this model.
     let toastCenter: ToastCenter
@@ -123,6 +123,8 @@ final class AppModel: ObservableObject {
     let notifier: any UserNotifier
     /// The setup screen shown before a capture starts: kind and optional name.
     @Published var showNewSession = false
+    /// The meetings under way a clicked proposal asks to choose from; nil once answered or left.
+    @Published var proposedMeetings: [CalendarContext]?
     @Published var newSessionKind: SessionKind = .exchange {
         didSet { workspace.settings.set(newSessionKind, for: .newSessionKind) }
     }
@@ -254,10 +256,27 @@ final class AppModel: ObservableObject {
         recordingShortcutUnavailable = !GlobalHotKey.shared.register(recordingShortcut) { [weak self] in self?.toggleRecordingFromShortcut() }
     }
     /// The user accepted to record the conversation another application holds: a session starts as
-    /// with the shortcut. The window stays where it is unless the answer brought HWYD forward.
-    func recordProposedConversation(reveal: Bool) {
-        if activeCaptureID == nil, !isStarting { startCapture(kind: newSessionKind, reveal: reveal) }
+    /// with the shortcut, or as the calendar's `meeting`, even one already recorded. A meeting no
+    /// longer under way is not recorded: the choice is offered again. The window stays where it is
+    /// unless the answer brought HWYD forward.
+    @discardableResult
+    func recordProposedConversation(meeting: CalendarContext? = nil, reveal: Bool) -> Task<Void, Never> {
+        proposedMeetings = nil
+        guard activeCaptureID == nil, !isStarting else { return Task {} }
+        if let meeting, !meetingsUnderWay().contains(where: { $0.id == meeting.id }) {
+            notifier.notify(.info(String(localized: "« \(meeting.title) » n’est plus en cours.")))
+            chooseProposedMeeting(among: meetingsUnderWay()); return Task {}
+        }
+        return startCapture(meeting: meeting, kind: meeting == nil ? newSessionKind : nil, reveal: reveal)
     }
+    /// The proposal was clicked while `meetings` are under way: HWYD asks which one to record.
+    func chooseProposedMeeting(among meetings: [CalendarContext]) {
+        guard activeCaptureID == nil, !isStarting else { showWindow?(); return }
+        showSettings = false; showNewSession = false; selectedID = nil
+        proposedMeetings = meetings
+        showWindow?()
+    }
+    private func meetingsUnderWay() -> [CalendarContext] { MeetingRules.inProgress(calendar.upcoming, now: .now) }
     /// Never proposes `app` again; the list is corrected in the settings.
     func ignoreConversationApp(_ app: ConversationApp) {
         if !ignoredConversationApps.contains(app.id) { ignoredConversationApps.append(app.id) }
@@ -496,7 +515,10 @@ final class AppModel: ObservableObject {
         ]
         microphoneAlerts.follow(captureSession) { [weak self] in self?.showWindow?() }
         inactivityAlerts.follow(captureSession) { [weak self] in self?.showWindow?() }
-        conversationAlerts.follow(conversations) { [weak self] in self?.recordProposedConversation(reveal: $0) } ignore: { [weak self] in self?.ignoreConversationApp($0) }
+        conversationAlerts.follow(conversations) { [weak self] in self?.meetingsUnderWay() ?? [] }
+            record: { [weak self] in self?.recordProposedConversation(meeting: $0, reveal: $1) }
+            choose: { [weak self] in self?.chooseProposedMeeting(among: $0) }
+            ignore: { [weak self] in self?.ignoreConversationApp($0) }
         followSetupMicrophones()
         captureSession.onEnd = { [weak self] in self?.showCaptureEnd($0) }
         if environment.user.store != nil {

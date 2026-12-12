@@ -10,6 +10,7 @@ struct RootView: View {
             VStack(spacing: 0) {
                 if model.isDemoMode { banner(String(localized: "Mode découverte · exemples fictifs"), color: Studio.mint, button: String(localized: "Quitter")) { model.leaveDemo() } }
                 if model.showSettings { SettingsView() }
+                else if let meetings = model.proposedMeetings { ProposedMeetingView(meetings: meetings) }
                 else if model.showNewSession { NewSessionView() }
                 else if let item = model.selected {
                     if item.id == model.activeCaptureID { CaptureView(recording: item) }

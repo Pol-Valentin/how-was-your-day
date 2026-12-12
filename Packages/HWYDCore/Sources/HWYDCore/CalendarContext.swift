@@ -39,6 +39,10 @@ public enum MeetingRules {
             return ["meet.google.com", "zoom.us", "teams.microsoft.com", "teams.live.com", "webex.com"].contains { host == $0 || host.hasSuffix("." + $0) }
         }
     }
+    /// The meetings under way at `now`, or starting within `early` seconds, in their order.
+    public static func inProgress(_ events: [CalendarContext], now: Date, early: TimeInterval = 300) -> [CalendarContext] {
+        events.filter { $0.start.addingTimeInterval(-early) <= now && now < $0.end }
+    }
     public static func reminderDate(start: Date, minutes: Int, now: Date) -> Date? {
         let date = start.addingTimeInterval(-Double(max(0, minutes)) * 60)
         return date > now ? date : nil

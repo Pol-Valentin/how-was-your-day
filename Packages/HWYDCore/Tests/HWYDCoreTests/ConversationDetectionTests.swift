@@ -344,3 +344,30 @@ final class ConversationDetectorTests: XCTestCase {
         XCTAssertNil(detector.proposal)
     }
 }
+
+final class ConversationAnswerTests: XCTestCase {
+    private let meetings = ["Point produit", "1:1", "Revue", "Démo"].map {
+        CalendarContext(id: $0, title: $0, start: Date(timeIntervalSince1970: 0), end: Date(timeIntervalSince1970: 3600), calendarTitle: "Travail")
+    }
+    func testAClickAsksAmongTheMeetingsUnderWayAtTheClick() {
+        XCTAssertEqual(ConversationAnswer(action: ConversationAnswer.click, shown: meetings, underWay: []), .record(nil, reveal: true))
+        XCTAssertEqual(ConversationAnswer(action: ConversationAnswer.click, shown: [], underWay: Array(meetings.prefix(1))), .choose(Array(meetings.prefix(1))))
+        XCTAssertEqual(ConversationAnswer(action: ConversationAnswer.click, shown: Array(meetings.prefix(1)), underWay: meetings), .choose(meetings))
+    }
+    func testEachOfferedMeetingIsAnsweredByItsIdentifierAndRecordsInTheBackground() {
+        let offered = ConversationAnswer.offered(meetings)
+        XCTAssertEqual(offered.map(\.title), ["Point produit", "1:1", "Revue"])
+        for meeting in offered {
+            XCTAssertEqual(ConversationAnswer(action: ConversationAnswer.recordAction(meeting), shown: meetings, underWay: []), .record(meeting, reveal: false))
+        }
+        XCTAssertEqual(ConversationAnswer(action: ConversationAnswer.recordAction(meetings[3]), shown: meetings, underWay: meetings), .none)
+        XCTAssertEqual(ConversationAnswer(action: ConversationAnswer.recordAction(meetings[0]), shown: Array(meetings.dropFirst()), underWay: meetings), .none)
+        XCTAssertEqual(ConversationAnswer(action: "record", shown: meetings, underWay: meetings), .record(nil, reveal: false))
+    }
+    func testDeclineIgnoreAndUnknownAnswers() {
+        XCTAssertEqual(ConversationAnswer(action: "decline", shown: meetings, underWay: meetings), .decline)
+        XCTAssertEqual(ConversationAnswer(action: ConversationAnswer.dismiss, shown: meetings, underWay: meetings), .decline)
+        XCTAssertEqual(ConversationAnswer(action: "ignore", shown: meetings, underWay: meetings), .ignore)
+        XCTAssertEqual(ConversationAnswer(action: "other", shown: meetings, underWay: meetings), .none)
+    }
+}

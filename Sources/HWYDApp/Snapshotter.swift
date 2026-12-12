@@ -238,7 +238,12 @@ private typealias StillClock = ManualClock
         }
         model.requestNewSession(); model.newSessionKind = .meeting
         render(RootView().environmentObject(model), size: .init(width: 1080, height: 790), to: directory.appendingPathComponent("studio-new-session.png"))
-        model.showNewSession = false; model.selectedID = previousSelection
+        model.showNewSession = false
+        let hour = Calendar.current.dateInterval(of: .hour, for: Date())?.start ?? Date()
+        model.proposedMeetings = [.init(id: "preview-product", title: "Point produit", start: hour, end: hour.addingTimeInterval(3600), calendarTitle: "Travail"),
+                                  .init(id: "preview-one-one", title: "1:1 Camille", start: hour.addingTimeInterval(1800), end: hour.addingTimeInterval(3600), calendarTitle: "Perso")] // l10n:ignore
+        render(RootView().environmentObject(model), size: .init(width: 1080, height: 790), to: directory.appendingPathComponent("studio-proposed-meeting.png"))
+        model.proposedMeetings = nil; model.selectedID = previousSelection
         render(RootView().environmentObject(model), size: .init(width: 1080, height: 1500), to: directory.appendingPathComponent("studio-summary-full.png"))
         // Wide window: the outline appears beside the reading column.
         render(RootView().environmentObject(model), size: .init(width: 1440, height: 1500), to: directory.appendingPathComponent("studio-summary-wide.png"))

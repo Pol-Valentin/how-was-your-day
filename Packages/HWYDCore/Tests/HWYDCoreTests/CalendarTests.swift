@@ -21,6 +21,16 @@ final class CalendarTests: XCTestCase {
         XCTAssertNil(MeetingRules.reminderDate(start: now.addingTimeInterval(60), minutes: 5, now: now))
         XCTAssertEqual(MeetingRules.reminderDate(start: now.addingTimeInterval(60), minutes: 0, now: now), now.addingTimeInterval(60))
     }
+    func testMeetingsInProgressIncludeTheMinutesBeforeTheStartAndEndAtTheEnd() {
+        let now = Date(timeIntervalSince1970: 10_000)
+        func meeting(_ id: String, start: TimeInterval, end: TimeInterval) -> CalendarContext {
+            CalendarContext(id: id, title: id, start: now.addingTimeInterval(start), end: now.addingTimeInterval(end), calendarTitle: "Travail")
+        }
+        let events = [meeting("later", start: 301, end: 3600), meeting("started", start: -600, end: 1200),
+                      meeting("soon", start: 300, end: 2000), meeting("over", start: -3600, end: 0)]
+        XCTAssertEqual(MeetingRules.inProgress(events, now: now).map(\.id), ["started", "soon"])
+        XCTAssertEqual(MeetingRules.inProgress(events, now: now, early: 0).map(\.id), ["started"])
+    }
     func testBackwardCompatibilityAndCalendarRoundtrip() throws {
         var recording = Recording(title: "Meeting")
         let encoder = JSONEncoder()
